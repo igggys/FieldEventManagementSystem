@@ -4,6 +4,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
     using FieldEventManagementSystem.DomainModel;
     using FieldEventManagementSystem.DomainModel.Implementation;
     using FieldEventManagementSystem.Notification.Mail;
+    using FieldEventManagementSystem.Options;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
 
@@ -11,6 +12,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
         Repository repository,
         IDeskPublisher desk,
         IMailNotificationService mail,
+        Frontend frontend,
         ILogger<EventDeskService> logger)
     {
         public async Task AssignAsync(Guid eventId, Guid operatorId, Guid managerId, CancellationToken cancellationToken)
@@ -211,7 +213,8 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
                 כתובת: {message.Address}
                 קואורדינטות: {message.Coordinates?.Longitude}, {message.Coordinates?.Latitude}
                 סטטוס: {message.EventStatus}
-                """;
+                {OperatorLink(message.EventId)}
+                """.TrimEnd();
             try
             {
                 await mail.SendAsync(employee.Email.Trim(), subject, body, false, cancellationToken);
@@ -221,6 +224,18 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             {
                 logger.LogError(exception, "Event {EventId}: assignment mail to {Email} failed.", message.EventId, employee.Email);
             }
+        }
+
+        private string OperatorLink(Guid eventId)
+        {
+            var url = frontend.EventUrl(eventId, Frontend.OperatorRole);
+            return url is null
+                ? string.Empty
+                : $"""
+
+                לפתיחה ישירה במערכת:
+                {url}
+                """;
         }
 
         private async Task<EventMessage> LoadEventAsync(Guid eventId, CancellationToken cancellationToken)

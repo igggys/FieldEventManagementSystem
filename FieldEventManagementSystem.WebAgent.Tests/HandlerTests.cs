@@ -48,12 +48,17 @@ namespace FieldEventManagementSystem.WebAgent.Tests
             harness.AddDispatcher("anna@test.com");
             harness.AddDispatcher("1");
             harness.AddDispatcher("inactive@test.com", active: false);
-            var handler = new NotifyDispatchersHandler(harness.Repository, EnabledMail(), NullLogger<NotifyDispatchersHandler>.Instance);
+            var handler = new NotifyDispatchersHandler(
+                harness.Repository,
+                EnabledMail(),
+                new Frontend { PublicUrl = "http://localhost:4200" },
+                NullLogger<NotifyDispatchersHandler>.Instance);
             var context = new TestableMessageHandlerContext();
+            var eventId = Guid.NewGuid();
 
             await handler.Handle(new NotifyDispatchersCommand
             {
-                EventId = Guid.NewGuid(),
+                EventId = eventId,
                 Title = "Fire",
                 Description = "Fire",
                 Address = "Haifa",
@@ -66,6 +71,7 @@ namespace FieldEventManagementSystem.WebAgent.Tests
             Assert.Single(mail);
             Assert.Equal("anna@test.com", mail[0].To);
             Assert.Contains("Fire", mail[0].Subject);
+            Assert.Contains($"http://localhost:4200/#/manager/event/{eventId:D}", mail[0].Body);
         }
 
         [Fact]
@@ -76,6 +82,7 @@ namespace FieldEventManagementSystem.WebAgent.Tests
             var handler = new NotifyDispatchersHandler(
                 harness.Repository,
                 new Mail(),
+                new Frontend(),
                 NullLogger<NotifyDispatchersHandler>.Instance);
             var context = new TestableMessageHandlerContext();
 

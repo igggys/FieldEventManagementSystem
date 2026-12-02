@@ -720,13 +720,20 @@ def build():
     add_paragraph(
         document,
         "Тема: «אירוע חדש במערכת — {Title}»; если заголовка нет — «אירוע חדש במערכת». "
-        "Тело — обычный текст (IsHtml = false), на иврите, с уже обогащёнными полями события:",
+        "Тело — обычный текст (IsHtml = false), на иврите, с уже обогащёнными полями события "
+        "и deep link на панель диспетчера:",
     )
     add_bullet(document, "מזהה — EventId;")
     add_bullet(document, "כותרת / תיאור — заголовок и описание;")
     add_bullet(document, "כתובת — адрес;")
     add_bullet(document, "קואורדינטות — долгота X и широта Y после геокодирования;")
-    add_bullet(document, "זמן (UTC) — CreatedAt в формате ISO.")
+    add_bullet(document, "זמן (UTC) — CreatedAt в формате ISO;")
+    add_bullet(
+        document,
+        "לפתיחה ישירה במערכת — {Frontend:PublicUrl}/#/manager/event/{EventId}. "
+        "Клик по ссылке в письме открывает Angular на нужном событии (после login, если сессии нет). "
+        "Это закрытие требования задания: уведомление при закрытом браузере ведёт прямо на экран.",
+    )
     add_paragraph(
         document,
         "Именно поэтому геокодирование стоит до рассылки: диспетчер в письме видит те же координаты, что уйдут в EventMessages и на Backend. "

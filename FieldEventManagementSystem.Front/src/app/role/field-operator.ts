@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime } from 'rxjs';
 import { Account } from '../login/account';
 import { Authentication } from '../login/authentication';
+import { DeepLink } from '../login/deep-link';
 import { EventHistory } from '../panel/event-history';
 import { EventList } from '../panel/event-list';
 import { EventStatus } from '../panel/event-status';
@@ -27,6 +28,7 @@ export class FieldOperator {
   private readonly authentication = inject(Authentication);
   private readonly panels = inject(Panels);
   private readonly presence = inject(PresenceConnection);
+  private readonly deepLink = inject(DeepLink);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly menu: readonly WorkspaceItem[] = [
@@ -64,8 +66,23 @@ export class FieldOperator {
   constructor() {
     effect(() => {
       const events = this.events();
+      const target = this.deepLink.eventId();
+      const linked = target == null
+        ? undefined
+        : events.find((event) => event.eventId.toLowerCase() === target);
+      if (linked) {
+        this.selectedEventId.set(linked.eventId);
+        this.section.set('events');
+        this.deepLink.clear();
+        return;
+      }
+
       const selected = this.selectedEventId();
       if (selected != null && events.some((event) => event.eventId === selected)) {
+        return;
+      }
+
+      if (target != null && events.length === 0) {
         return;
       }
 

@@ -5,6 +5,7 @@ import { debounceTime } from 'rxjs';
 import { EmployeeType } from '../employee-type';
 import { Account } from '../login/account';
 import { Authentication } from '../login/authentication';
+import { DeepLink } from '../login/deep-link';
 import { EmployeePresence } from '../panel/employee-presence';
 import { EventPriority } from '../panel/event-priority';
 import { EventStatus } from '../panel/event-status';
@@ -27,6 +28,7 @@ export class Manager {
   private readonly authentication = inject(Authentication);
   private readonly panels = inject(Panels);
   private readonly presence = inject(PresenceConnection);
+  private readonly deepLink = inject(DeepLink);
   private readonly destroyRef = inject(DestroyRef);
   private readonly presenceUpdates = new Map<string, EmployeePresence>();
 
@@ -115,8 +117,24 @@ export class Manager {
   constructor() {
     effect(() => {
       const events = this.events();
+      const target = this.deepLink.eventId();
+      const linked = target == null
+        ? undefined
+        : events.find((event) => event.eventId.toLowerCase() === target);
+      if (linked) {
+        this.selectedEventId.set(linked.eventId);
+        this.view.set('board');
+        this.filter.set('all');
+        this.deepLink.clear();
+        return;
+      }
+
       const selected = this.selectedEventId();
       if (selected != null && events.some((event) => event.eventId === selected)) {
+        return;
+      }
+
+      if (target != null && events.length === 0) {
         return;
       }
 

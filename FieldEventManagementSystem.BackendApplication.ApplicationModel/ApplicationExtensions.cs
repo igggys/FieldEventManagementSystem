@@ -53,6 +53,7 @@
             var hosting = ReadHosting(configuration);
             services.Configure<Hosting>(options => options.Mode = hosting.Mode);
             services.AddSingleton(hosting);
+            services.AddSingleton(configuration.GetSection(Frontend.SectionName).Get<Frontend>() ?? new Frontend());
 
             services.Configure<AuthenticationOptions>(configuration.GetSection(AuthenticationOptions.SectionName));
             services.Configure<WebAgentOptions>(configuration.GetSection(WebAgentOptions.SectionName));
@@ -213,6 +214,11 @@
                 app.Logger.LogWarning(
                     "Mail notifications are disabled. {Reason} Backend will continue without sending email.",
                     mail.DisabledReason);
+            var frontend = app.Services.GetRequiredService<Frontend>();
+            if (string.IsNullOrWhiteSpace(frontend.PublicUrl))
+                app.Logger.LogWarning("Frontend:PublicUrl is not configured. Assignment mail will not include a deep link.");
+            else
+                app.Logger.LogInformation("Frontend public URL for mail deep links: {PublicUrl}", frontend.PublicUrl);
             app.UseSerilogRequestLogging();
             if (hosting.IsTest)
                 app.UseSwaggerApp();

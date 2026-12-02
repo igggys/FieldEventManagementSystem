@@ -41,6 +41,7 @@
             var hosting = ReadHosting(configuration);
             services.Configure<Hosting>(options => options.Mode = hosting.Mode);
             services.AddSingleton(hosting);
+            services.AddSingleton(configuration.GetSection(Frontend.SectionName).Get<Frontend>() ?? new Frontend());
 
             services.AddControllers();
             if (hosting.IsTest)
@@ -169,6 +170,11 @@
                 app.Logger.LogWarning(
                     "Mail notifications are disabled. {Reason} WebAgent will continue without sending dispatcher email.",
                     mail.DisabledReason);
+            var frontend = app.Services.GetRequiredService<Frontend>();
+            if (string.IsNullOrWhiteSpace(frontend.PublicUrl))
+                app.Logger.LogWarning("Frontend:PublicUrl is not configured. Dispatcher mail will not include a deep link.");
+            else
+                app.Logger.LogInformation("Frontend public URL for mail deep links: {PublicUrl}", frontend.PublicUrl);
             EnsureBusinessSchema(app);
             app.UseSerilogRequestLogging();
             if (hosting.IsTest)

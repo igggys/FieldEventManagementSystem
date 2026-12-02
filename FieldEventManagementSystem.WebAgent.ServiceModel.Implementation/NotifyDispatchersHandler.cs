@@ -7,7 +7,7 @@ using NServiceBus;
 
 namespace FieldEventManagementSystem.WebAgent.ServiceModel.Implementation
 {
-    public class NotifyDispatchersHandler(Repository repository, Mail mail, ILogger<NotifyDispatchersHandler> logger) : IHandleMessages<NotifyDispatchersCommand>
+    public class NotifyDispatchersHandler(Repository repository, Mail mail, Frontend frontend, ILogger<NotifyDispatchersHandler> logger) : IHandleMessages<NotifyDispatchersCommand>
     {
         public async Task Handle(NotifyDispatchersCommand message, IMessageHandlerContext context)
         {
@@ -48,7 +48,8 @@ namespace FieldEventManagementSystem.WebAgent.ServiceModel.Implementation
                 כתובת: {message.Address}
                 קואורדינטות: {message.X}, {message.Y}
                 זמן (UTC): {message.CreatedAt:u}
-                """;
+                {ManagerLink(message.EventId)}
+                """.TrimEnd();
 
             foreach (var dispatcher in recipients)
             {
@@ -64,6 +65,18 @@ namespace FieldEventManagementSystem.WebAgent.ServiceModel.Implementation
                     Body = body
                 });
             }
+        }
+
+        private string ManagerLink(Guid eventId)
+        {
+            var url = frontend.EventUrl(eventId, Frontend.ManagerRole);
+            return url is null
+                ? string.Empty
+                : $"""
+
+                לפתיחה ישירה במערכת:
+                {url}
+                """;
         }
     }
 }

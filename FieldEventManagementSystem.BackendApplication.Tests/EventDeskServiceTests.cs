@@ -23,7 +23,9 @@ namespace FieldEventManagementSystem.BackendApplication.Tests
             await harness.Mail.Received(1).SendAsync(
                 "operator@field.test",
                 Arg.Any<string>(),
-                Arg.Is<string>(body => body.Contains(message.EventId.ToString())),
+                Arg.Is<string>(body =>
+                    body.Contains(message.EventId.ToString())
+                    && body.Contains($"#/operator/event/{message.EventId:D}")),
                 false,
                 Arg.Any<CancellationToken>());
             await harness.Desk.Received(1).PublishAsync("event", message.EventId);

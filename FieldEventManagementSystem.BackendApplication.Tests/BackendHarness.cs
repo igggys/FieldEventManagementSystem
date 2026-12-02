@@ -31,7 +31,12 @@ namespace FieldEventManagementSystem.BackendApplication.Tests
 
         public EventDeskService DeskService()
         {
-            return new EventDeskService(Repository, Desk, Mail, NullLogger<EventDeskService>.Instance);
+            return new EventDeskService(
+                Repository,
+                Desk,
+                Mail,
+                new FieldEventManagementSystem.Options.Frontend { PublicUrl = "http://localhost:4200" },
+                NullLogger<EventDeskService>.Instance);
         }
 
         public PanelService PanelService()

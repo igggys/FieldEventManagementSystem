@@ -282,7 +282,7 @@ def build():
         "Контракты HTTP и DTO — BackendApplication.ServiceModel. "
         "Домен и EF — DomainModel и DataManagement.EntityModel. "
         "Почта — общая библиотека Notification.Mail. "
-        "Конфигурация — Options (Authentication, WebAgent, Cors, Hosting, SqlConnection, ServiceBus, Mail).",
+        "Конфигурация — Options (Authentication, WebAgent, Cors, Frontend, Hosting, SqlConnection, ServiceBus, Mail).",
     )
     add_paragraph(
         document,
@@ -744,7 +744,8 @@ def build():
         "Иначе 409 / 400. "
         "AssignToOperatorAsync ставит AssignedEmployeeId, статус Assigned, историю, "
         "все pending-заявки по событию: заявка выбранного оператора — Accepted, остальные — Rejected. "
-        "Затем письмо оператору (иврит-тема «שויך אליך אירוע», тело с id, заголовком, адресом, координатами, статусом) "
+        "Затем письмо оператору (иврит-тема «שויך אליך אירוע», тело с id, заголовком, адресом, координатами, статусом "
+        "и deep link {Frontend:PublicUrl}/#/operator/event/{EventId}) "
         "и DeskChanged(event). "
         "Transfer требует, чтобы событие уже было назначено и новый оператор был другим; статус события сохраняется "
         "(передавать можно InProgress). Комментарий истории — «Transferred to {Name}». Письмо уходит новому исполнителю.",
@@ -851,7 +852,7 @@ def build():
     add_paragraph(
         document,
         "appsettings.json и appsettings.Development.json содержат один и тот же набор ключей, в одном порядке: "
-        "Logging, Serilog, AllowedHosts, Hosting, Cors, Authentication, WebAgent, SqlConnection, ServiceBus, Mail. "
+        "Logging, Serilog, AllowedHosts, Hosting, Cors, Frontend, Authentication, WebAgent, SqlConnection, ServiceBus, Mail. "
         "ASPNETCORE_ENVIRONMENT=Development подмешивает второй файл поверх первого, но Hosting:Mode в нём задан явно "
         "и не выводится из имени среды. Пустой Mode, как и любое значение кроме Test/Production, не даёт хосту стартовать.",
     )
