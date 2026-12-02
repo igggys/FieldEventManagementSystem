@@ -552,7 +552,10 @@ def build():
         "kind = «event» — новое Received от Agent или изменение события на столе; "
         "«claim» — заявка создана или отклонена; «staff» — изменился справочник сотрудников. "
         "Публикация стоит после успешного SaveChanges: клиент, получив push, делает GET и видит уже записанное состояние. "
-        "Дубль события от Agent (already exists) DeskChanged не порождает. "
+        "DeskChanged уходит и когда Backend сам вставил строку, и когда Agent уже записал её первым: "
+        "PersistNewEventCommand и SubmitNewEventCommand идут параллельно в одну FieldEventManagementSystemDB, "
+        "и skip insert сам по себе не значит, что диспетчер уже видел событие. "
+        "Повторный reload идемпотентен. "
         "Так закрыт разрыв «presence живое, список событий — только после F5».",
     )
     add_table(
@@ -605,9 +608,10 @@ def build():
         "Backend пишет их в GeographicCoordinates.Longitude / Latitude. "
         "Проверки до базы: пустой EventId, пустой SourceId, отсутствие Coordinates — 400. "
         "Незарегистрированный EventSourceId — InvalidOperationException, ответ 403 (каталог источников должен совпадать). "
-        "AddEventMessageIfMissingAsync: если EventId уже есть — false, лог «already exists», 200, без DeskChanged. "
+        "AddEventMessageIfMissingAsync: если EventId уже есть — false, лог «already exists», 200. "
         "Если строки нет — insert со статусом Received, приоритетом Normal, обрезкой полей (title 200, description 4000, address 500), "
-        "лог «was missing», DeskChanged(kind=event), 200. "
+        "лог «was missing», 200. "
+        "DeskChanged(kind=event) публикуется в обоих случаях: иначе при выигрыше persist Agent диспетчер не получит live-обновление. "
         "Гонка двух insert ловится DbUpdateException: повторная проверка Any(EventId) превращает её в skip.",
     )
     add_table(
@@ -615,7 +619,7 @@ def build():
         ["Ответ", "Смысл"],
         [
             ["200, inserted", "Строки не было. Событие в EventMessages, панели получат DeskChanged"],
-            ["200, skipped", "Строка уже есть (persist Agent или повтор саги). Панели не дёргаются"],
+            ["200, skipped", "Строка уже есть (persist Agent или повтор саги). DeskChanged всё равно уходит"],
             ["400", "Нет EventId, SourceId или координат"],
             ["401", "Нет или неверен X-Api-Key"],
             ["403", "Источник не из каталога EventSources"],
@@ -732,7 +736,7 @@ def build():
     add_bullet(document, "ApiKeyAuthenticationHandler сверяет ключ; иначе 401.")
     add_bullet(document, "Проверка EventId, SourceId, координат; иначе 400.")
     add_bullet(document, "AddEventMessageIfMissingAsync вставляет Received/Normal или пропускает дубль.")
-    add_bullet(document, "Новая строка → DeskChanged(event). Angular диспетчера debounce-reload GET /api/Panels/Manager.")
+    add_bullet(document, "DeskChanged(event) после 200 — и на insert, и на skip. Angular диспетчера debounce-reload GET /api/Panels/Manager.")
     add_bullet(document, "В снимке событие с координатами, notice «אירוע חדש», без исполнителя.")
     add_bullet(document, "Параллельно диспетчер мог получить письмо от WebAgent — панель и почта независимы.")
     add_bullet(document, "Оператор в сети: PresenceHub → PresenceChanged → Online в списке Operators.")

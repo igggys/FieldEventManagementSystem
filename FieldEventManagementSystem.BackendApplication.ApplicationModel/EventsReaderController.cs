@@ -37,13 +37,11 @@
                     cancellationToken);
 
                 if (inserted)
-                {
                     logger.LogInformation("Event {EventId} was missing. Backend saved it.", request.EventId);
-                    await desk.PublishAsync("event", request.EventId);
-                }
                 else
                     logger.LogInformation("Event {EventId} already exists. Backend skipped insert.", request.EventId);
 
+                await desk.PublishAsync("event", request.EventId);
                 return Ok();
             }
             catch (InvalidOperationException exception)
