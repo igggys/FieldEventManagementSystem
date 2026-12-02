@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  height: 100%;
+  color: var(--color-foreground);
+}
+
+.page {
+  display: grid;
+  gap: 1rem;
+}
+
+.load-error {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.75rem;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+@media (min-width: 960px) {
+  .page.split {
+    grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr);
+    align-items: start;
+  }
+}

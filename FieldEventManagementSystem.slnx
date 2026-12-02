@@ -1,0 +1,32 @@
+<Solution>
+  <Folder Name="/FieldEventManagementSystem.BackendApp/">
+    <Project Path="FieldEventManagementSystem.BackendApplication.ApplicationModel/FieldEventManagementSystem.BackendApplication.ApplicationModel.csproj" Id="3a341f57-c117-430e-abeb-9ed4599de96c" />
+    <Project Path="FieldEventManagementSystem.BackendApplication.ServiceModel/FieldEventManagementSystem.BackendApplication.ServiceModel.csproj" Id="e30eb8aa-591c-4db5-bcc7-ae04afd99a52" />
+    <Project Path="FieldEventManagementSystem.BackendApplication/FieldEventManagementSystem.BackendApplication.csproj" Id="b7d51fea-4c8a-473e-bbf5-bddcb06dc7c5" />
+    <Project Path="FieldEventManagementSystem.BackendApplication.Tests/FieldEventManagementSystem.BackendApplication.Tests.csproj" Id="a8c21e44-6b7f-4d91-9c03-2e5a1f8b4d70" />
+  </Folder>
+  <Folder Name="/FieldEventManagementSystem.CommonDomainModel/">
+    <Project Path="FieldEventManagementSystem.DomainModel.Implementation/FieldEventManagementSystem.DomainModel.Implementation.csproj" Id="50bbac0e-f6e3-42a4-b354-b208a7c48eb6" />
+    <Project Path="FieldEventManagementSystem.DomainModel/FieldEventManagementSystem.DomainModel.csproj" Id="0010d7e7-396a-429f-b3aa-94afe4584195" />
+  </Folder>
+  <Folder Name="/FieldEventManagementSystem.DataManagement/">
+    <Project Path="FieldEventManagementSystem.DataManagement.EntityModel.Implementation/FieldEventManagementSystem.DataManagement.EntityModel.Implementation.csproj" Id="8168e114-ffd1-4473-9fea-4c5be056e9ed" />
+    <Project Path="FieldEventManagementSystem.DataManagement.EntityModel/FieldEventManagementSystem.DataManagement.EntityModel.csproj" Id="068e8e1b-ff88-4b29-ae05-80d2508e8c68" />
+  </Folder>
+  <Folder Name="/FieldEventManagementSystem.Notificator/">
+    <Project Path="FieldEventManagementSystem.Notification.Mail/FieldEventManagementSystem.Notification.Mail.csproj" Id="9825def6-2112-4149-a2f1-c976f5c84430" />
+  </Folder>
+  <Folder Name="/FieldEventManagementSystem.Options/">
+    <Project Path="FieldEventManagementSystem.Options/FieldEventManagementSystem.Options.csproj" Id="38ed8b4d-88cf-4bb7-9d96-36b32995b633" />
+  </Folder>
+  <Folder Name="/FieldEventManagementSystem.WebAppAgent/">
+    <Project Path="FieldEventManagementSystem.WebAgent.ApplicationModel/FieldEventManagementSystem.WebAgent.ApplicationModel.csproj" Id="eb373d3c-2a89-45b8-9752-f0b19473cb65" />
+    <Project Path="FieldEventManagementSystem.WebAgent.ServiceModel.Implementation/FieldEventManagementSystem.WebAgent.ServiceModel.Implementation.csproj" Id="34096b93-64ef-4d3c-a8f4-2b552b336379" />
+    <Project Path="FieldEventManagementSystem.WebAgent.ServiceModel/FieldEventManagementSystem.WebAgent.ServiceModel.csproj" Id="8425008a-d98c-4900-9a7f-f313c001a852" />
+    <Project Path="FieldEventManagementSystem.WebAgent/FieldEventManagementSystem.WebAgent.csproj" Id="328fb060-7c9d-47a5-a8df-332653967adb" />
+    <Project Path="FieldEventManagementSystem.WebAgent.Tests/FieldEventManagementSystem.WebAgent.Tests.csproj" Id="c3a1f8e2-7d44-4b9a-9e21-6f0c8a5b3d17" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Packages.props" />
+  </Folder>
+</Solution>

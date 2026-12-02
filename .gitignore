@@ -1,0 +1,46 @@
+## Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.slnLaunch.user
+
+## Build
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.dll
+*.exe
+*.pdb
+*.cache
+
+## .NET
+project.lock.json
+artifacts/
+
+## Node / Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-error.log*
+
+## Logs
+logs/
+*.log
+
+## OS / tools
+Thumbs.db
+.DS_Store
+_verify_out/
+_verify_backend/
+_verify_agent/
+_verify_*/
+agent-tools/
+
+## Word lock files
+docs/~$*
+docs/Backup of *
+*.wbk

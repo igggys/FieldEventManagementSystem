@@ -1,0 +1,14 @@
+<section class="section" aria-labelledby="status-update-title">
+  <h2 id="status-update-title">עדכון סטטוס</h2>
+  @if (status() == null) {
+    <p class="empty">בחרו אירוע מהרשימה</p>
+  } @else if (moves().length === 0) {
+    <p class="empty">אין מעבר זמין</p>
+  } @else {
+    <div class="button-row">
+      @for (status of moves(); track status) {
+        <button class="button" type="button" (click)="changeStatus.emit(status)">{{ statusLabel(status) }}</button>
+      }
+    </div>
+  }
+</section>

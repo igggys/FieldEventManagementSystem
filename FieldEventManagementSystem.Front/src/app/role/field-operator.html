@@ -1,0 +1,49 @@
+<app-workspace
+  role="מפעיל שטח"
+  [name]="name"
+  [items]="menu"
+  [section]="section()"
+  (sectionChange)="openSection($event)"
+  (logout)="logout()">
+  @if (loadError(); as message) {
+    <p class="load-error" role="alert">{{ message }}</p>
+  }
+  @switch (section()) {
+    @case ('events') {
+      <div class="page">
+        <app-event-list
+          [heading]="'האירועים שלי'"
+          [headingId]="'assigned-events-title'"
+          [emptyText]="'אין אירועים משויכים'"
+          [events]="events()"
+          [selectedEventId]="selectedEventId()"
+          (selectEvent)="selectEvent($event)" />
+      </div>
+    }
+    @case ('status') {
+      <div class="page">
+        <app-status-update [status]="selectedEvent()?.status ?? null" (changeStatus)="changeStatus($event)" />
+      </div>
+    }
+    @case ('comment') {
+      <div class="page">
+        <app-operator-comment [eventSelected]="selectedEvent() !== null" (sendComment)="sendComment($event)" />
+      </div>
+    }
+    @case ('claim') {
+      <div class="page">
+        <app-claim-request [freeEvents]="freeEvents()" (claim)="claim($event)" />
+      </div>
+    }
+    @case ('history') {
+      <div class="page">
+        <app-event-history [entries]="selectedHistory()" />
+      </div>
+    }
+    @case ('notices') {
+      <div class="page">
+        <app-notices [notices]="notices()" />
+      </div>
+    }
+  }
+</app-workspace>

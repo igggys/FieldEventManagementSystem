@@ -1,0 +1,15 @@
+<section class="section" aria-labelledby="operator-board-title">
+  <h2 id="operator-board-title">סטטוס מפעילים</h2>
+  @if (operators().length === 0) {
+    <p class="empty">אין מפעילים</p>
+  } @else {
+    <ul class="people">
+      @for (operator of operators(); track operator.employeeId) {
+        <li class="person operator">
+          <h3>{{ operator.name }}</h3>
+          <p class="presence" [class.online]="operator.presence === online">{{ presenceLabel(operator.presence) }}</p>
+        </li>
+      }
+    </ul>
+  }
+</section>

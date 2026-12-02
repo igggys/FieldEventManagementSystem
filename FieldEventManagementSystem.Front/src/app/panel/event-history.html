@@ -1,0 +1,25 @@
+<section class="section" aria-labelledby="history-title">
+  <h2 id="history-title">היסטוריה</h2>
+  @if (entries().length === 0) {
+    <p class="empty">אין היסטוריה</p>
+  } @else {
+    <ol class="history">
+      @for (entry of entries(); track entry.id) {
+        <li class="person">
+          @if (entry.statusBefore !== entry.statusAfter) {
+            <p class="history-status">{{ statusLabel(entry.statusBefore) }} ← {{ statusLabel(entry.statusAfter) }}</p>
+          }
+          @if (entry.comment) {
+            <p class="comment">{{ entry.comment }}</p>
+          }
+          <p class="meta">
+            @if (entry.employeeName) {
+              <span>{{ entry.employeeName }}</span>
+            }
+            <span>{{ format(entry.createdAt) }}</span>
+          </p>
+        </li>
+      }
+    </ol>
+  }
+</section>

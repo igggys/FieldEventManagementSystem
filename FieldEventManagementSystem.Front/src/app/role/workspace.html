@@ -1,0 +1,24 @@
+<div class="shell">
+  <aside class="menu">
+    <div class="identity">
+      <p class="role">{{ role() }}</p>
+      <p class="name">{{ name() }}</p>
+    </div>
+    <nav class="nav" aria-label="תפריט">
+      @for (item of items(); track item.id) {
+        <button
+          type="button"
+          class="nav-item"
+          [attr.aria-current]="item.id === section() ? 'page' : null"
+          (click)="open(item.id)">
+          {{ item.label }}
+        </button>
+      }
+    </nav>
+    <button type="button" class="logout" (click)="logout.emit()">יציאה</button>
+  </aside>
+  <main class="content">
+    <h1>{{ title() }}</h1>
+    <ng-content />
+  </main>
+</div>

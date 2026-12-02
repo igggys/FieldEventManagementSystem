@@ -1,0 +1,17 @@
+<section class="section" aria-labelledby="claim-title">
+  <h2 id="claim-title">בקשה לאירוע פנוי</h2>
+  @if (freeEvents().length === 0) {
+    <p class="empty">אין אירועים פנויים</p>
+  } @else {
+    <form class="form" (submit)="submit($event)">
+      <label for="free-event">אירוע</label>
+      <select id="free-event" [value]="chosenId()" (change)="onChoose($event)">
+        <option value="">בחרו אירוע</option>
+        @for (event of freeEvents(); track event.eventId) {
+          <option [value]="event.eventId">{{ event.title }}</option>
+        }
+      </select>
+      <button class="button" type="submit" [disabled]="chosenId() === ''">שליחת בקשה</button>
+    </form>
+  }
+</section>

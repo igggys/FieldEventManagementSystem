@@ -1,0 +1,14 @@
+<section class="section" aria-labelledby="notices-title">
+  <h2 id="notices-title">הודעות</h2>
+  <div aria-live="polite">
+    @if (notices().length === 0) {
+      <p class="empty">אין הודעות</p>
+    } @else {
+      <ul class="history">
+        @for (notice of notices(); track notice.id) {
+          <li class="person">{{ notice.text }}</li>
+        }
+      </ul>
+    }
+  </div>
+</section>

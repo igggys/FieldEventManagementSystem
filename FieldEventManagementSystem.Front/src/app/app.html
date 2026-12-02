@@ -1,0 +1,12 @@
+@if (session(); as current) {
+  @switch (current.employeeType) {
+    @case (employeeType.Manager) {
+      <app-manager />
+    }
+    @case (employeeType.FieldOperator) {
+      <app-field-operator />
+    }
+  }
+} @else {
+  <app-login />
+}

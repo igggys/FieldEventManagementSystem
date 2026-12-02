@@ -1,0 +1,12 @@
+<section class="section" aria-labelledby="comment-title">
+  <h2 id="comment-title">הערה למוקד</h2>
+  @if (!eventSelected()) {
+    <p class="empty">בחרו אירוע מהרשימה</p>
+  } @else {
+    <form class="form" (submit)="submit($event)">
+      <label for="operator-comment">הערה</label>
+      <textarea id="operator-comment" [value]="text()" (input)="onText($event)"></textarea>
+      <button class="button" type="submit" [disabled]="text().trim() === ''">שליחה</button>
+    </form>
+  }
+</section>

@@ -1,0 +1,418 @@
+<div class="desk">
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path fill="currentColor" d="M16 3 28 16 16 29 4 16 16 3Zm0 7.2L10.2 16 16 21.8 21.8 16 16 10.2Z" />
+      </svg>
+      <span>מוקד</span>
+    </div>
+    <nav class="nav" aria-label="תפריט">
+      <button type="button" [attr.aria-current]="view() === 'board' ? 'page' : null" (click)="openView('board')">לוח</button>
+      <button type="button" [attr.aria-current]="view() === 'events' ? 'page' : null" (click)="openView('events')">אירועים</button>
+      <button type="button" [attr.aria-current]="view() === 'operators' ? 'page' : null" (click)="openView('operators')">מפעילים</button>
+      <button type="button" [attr.aria-current]="view() === 'staff' ? 'page' : null" (click)="openView('staff')">עובדים</button>
+      <button type="button" [attr.aria-current]="view() === 'notices' ? 'page' : null" (click)="openView('notices')">הודעות</button>
+    </nav>
+    <div class="tools">
+      <label class="search">
+        <span class="sr-only">חיפוש אירוע</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M10.5 3a7.5 7.5 0 1 0 4.74 13.3l3.73 3.73a.75.75 0 1 0 1.06-1.06l-3.73-3.73A7.5 7.5 0 0 0 10.5 3Zm-6 7.5a6 6 0 1 1 12 0 6 6 0 0 1-12 0Z" />
+        </svg>
+        <input id="event-search" type="search" placeholder="חיפוש לפי כותרת או כתובת" [value]="query()" (input)="onQuery($event)" />
+      </label>
+      <p class="live" [class.on]="connected()">
+        <span class="dot" aria-hidden="true"></span>
+        {{ connected() ? 'חיבור פעיל' : 'אין חיבור' }}
+      </p>
+      <div class="bell-wrap">
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="הודעות"
+          [attr.aria-expanded]="noticesOpen()"
+          (click)="toggleNotices()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M12 2.25a6.75 6.75 0 0 0-6.75 6.75v3.11c0 .55-.2 1.08-.56 1.49L3.3 15.2a.75.75 0 0 0 .55 1.25h16.3a.75.75 0 0 0 .55-1.25l-1.39-1.6a2.25 2.25 0 0 1-.56-1.49V9A6.75 6.75 0 0 0 12 2.25ZM9.4 18.4a2.75 2.75 0 0 0 5.2 0H9.4Z" />
+          </svg>
+          @if (notices().length + claims().length > 0) {
+            <span class="badge">{{ notices().length + claims().length }}</span>
+          }
+        </button>
+        @if (noticesOpen()) {
+          <div class="notice-pop" role="region" aria-label="הודעות">
+            @for (notice of notices(); track notice.id) {
+              <p>{{ notice.text }}</p>
+            } @empty {
+              <p class="muted">אין הודעות</p>
+            }
+          </div>
+        }
+      </div>
+      <div class="user">
+        <span class="avatar" aria-hidden="true">{{ initials(name) }}</span>
+        <span class="who">
+          <strong>{{ name }}</strong>
+          <span>מנהל</span>
+        </span>
+        <button type="button" class="logout" (click)="logout()">יציאה</button>
+      </div>
+    </div>
+  </header>
+
+  @if (loadError(); as message) {
+    <p class="load-error" role="alert">{{ message }}</p>
+  }
+
+  <section class="stats" aria-label="סיכום">
+    <button type="button" [attr.aria-pressed]="filter() === 'new'" (click)="chooseFilter('new')">
+      <span class="num blue">{{ counts().received }}</span>
+      <span>חדשים</span>
+    </button>
+    <button type="button" [attr.aria-pressed]="filter() === 'assigned'" (click)="chooseFilter('assigned')">
+      <span class="num purple">{{ counts().assigned }}</span>
+      <span>שויכו</span>
+    </button>
+    <button type="button" [attr.aria-pressed]="filter() === 'progress'" (click)="chooseFilter('progress')">
+      <span class="num green">{{ counts().progress }}</span>
+      <span>בטיפול</span>
+    </button>
+    <button type="button" [attr.aria-pressed]="filter() === 'waiting'" (click)="chooseFilter('waiting')">
+      <span class="num amber">{{ counts().waiting }}</span>
+      <span>ממתינים למידע</span>
+    </button>
+  </section>
+
+  <div class="stage">
+    @switch (view()) {
+      @case ('board') {
+        <div class="board">
+          <ng-container [ngTemplateOutlet]="eventColumn" />
+          <ng-container [ngTemplateOutlet]="detailColumn" />
+          <ng-container [ngTemplateOutlet]="operatorColumn" />
+        </div>
+      }
+      @case ('events') {
+        <div class="board two">
+          <ng-container [ngTemplateOutlet]="eventColumn" />
+          <ng-container [ngTemplateOutlet]="detailColumn" />
+        </div>
+      }
+      @case ('operators') {
+        <section class="column wide" aria-labelledby="operators-page-title">
+          <h2 id="operators-page-title">מפעילים</h2>
+          <div class="operator-grid">
+            @for (operator of operators(); track operator.employeeId) {
+              <article class="operator-card">
+                <div class="person">
+                  <span class="avatar">{{ initials(operator.name) }}</span>
+                  <span>
+                    <strong>{{ operator.name }}</strong>
+                    <span class="presence" [class.online]="operator.presence === online">{{ presenceLabel(operator.presence) }}</span>
+                  </span>
+                  <span class="count">{{ assignedCount(operator.employeeId) }}</span>
+                </div>
+                <ul>
+                  @for (event of eventsFor(operator.employeeId); track event.eventId) {
+                    <li>
+                      <button type="button" (click)="selectEvent(event.eventId); openView('events')">{{ event.title }}</button>
+                    </li>
+                  } @empty {
+                    <li class="muted">אין אירועים</li>
+                  }
+                </ul>
+              </article>
+            } @empty {
+              <p class="muted">אין מפעילים</p>
+            }
+          </div>
+        </section>
+      }
+      @case ('staff') {
+        <section class="column wide" aria-labelledby="staff-page-title">
+          <h2 id="staff-page-title">עובדים</h2>
+          @if (staffError(); as message) {
+            <p class="load-error" role="alert">{{ message }}</p>
+          }
+          <form class="staff-form" (submit)="$event.preventDefault(); saveStaff()">
+            <label>
+              שם
+              <input type="text" [value]="staffName()" (input)="onStaffField('name', $event)" required />
+            </label>
+            <label>
+              דוא״ל
+              <input type="text" [value]="staffEmail()" (input)="onStaffField('email', $event)" required />
+            </label>
+            <label>
+              טלפון
+              <input type="text" [value]="staffPhone()" (input)="onStaffField('phone', $event)" required />
+            </label>
+            <label>
+              תפקיד
+              <select [value]="staffType()" (change)="onStaffType($event)">
+                <option [value]="employeeType.Manager">מנהל</option>
+                <option [value]="employeeType.FieldOperator">מפעיל שטח</option>
+              </select>
+            </label>
+            <label>
+              סיסמה
+              <input
+                type="password"
+                [value]="staffPassword()"
+                (input)="onStaffField('password', $event)"
+                [placeholder]="staffId() ? 'השאר ריק כדי לא לשנות' : ''" />
+            </label>
+            @if (staffId()) {
+              <label class="staff-active">
+                <input type="checkbox" [checked]="staffActive()" (change)="onStaffActive($event)" />
+                פעיל
+              </label>
+            }
+            <div class="action-row">
+              <button type="submit" class="primary">{{ staffId() ? 'עדכון' : 'הוספה' }}</button>
+              <button type="button" class="ghost" (click)="startStaff()">טופס חדש</button>
+            </div>
+          </form>
+          <table class="staff-table">
+            <thead>
+              <tr>
+                <th>שם</th>
+                <th>דוא״ל</th>
+                <th>תפקיד</th>
+                <th>מצב</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (employee of employees(); track employee.id) {
+                <tr [class.inactive]="!employee.isActive">
+                  <td>{{ employee.name }}</td>
+                  <td dir="ltr">{{ employee.email }}</td>
+                  <td>{{ roleLabel(employee.employeeType) }}</td>
+                  <td>{{ employee.isActive ? 'פעיל' : 'לא פעיל' }}</td>
+                  <td class="action-row">
+                    <button type="button" class="mini" (click)="editStaff(employee)">עריכה</button>
+                    @if (employee.isActive) {
+                      <button type="button" class="danger" (click)="deactivateStaff(employee)">ביטול</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+      @case ('notices') {
+        <section class="column wide" aria-labelledby="notices-page-title">
+          <h2 id="notices-page-title">הודעות</h2>
+          @if (claims().length > 0) {
+            <h3>בקשות שיוך</h3>
+            <ul class="notice-list">
+              @for (claim of claims(); track claim.id) {
+                <li>
+                  <span>{{ claim.employeeName }} · {{ claim.eventTitle }}</span>
+                  <span class="action-row">
+                    <button type="button" class="mini" (click)="acceptClaim(claim.id)">אשר</button>
+                    <button type="button" class="danger" (click)="rejectClaim(claim.id)">דחה</button>
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+          @if (notices().length === 0 && claims().length === 0) {
+            <p class="muted">אין הודעות</p>
+          } @else if (notices().length > 0) {
+            <ul class="notice-list">
+              @for (notice of notices(); track notice.id) {
+                <li>{{ notice.text }}</li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    }
+  </div>
+
+  @if (latestNotice(); as notice) {
+    @if (!toastDismissed()) {
+      <aside class="toast" role="status">
+        <span class="toast-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path fill="currentColor" d="M12 3.2 2.8 19.2A1.5 1.5 0 0 0 4.1 21.5h15.8a1.5 1.5 0 0 0 1.3-2.3L12 3.2Zm0 6.3a.9.9 0 0 1 .9.9v4.2a.9.9 0 1 1-1.8 0v-4.2a.9.9 0 0 1 .9-.9Zm0 9.1a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Z" />
+          </svg>
+        </span>
+        <span>
+          <strong>הודעה</strong>
+          <span>{{ notice.text }}</span>
+        </span>
+        <button type="button" aria-label="סגירת ההודעה" (click)="dismissToast()">×</button>
+      </aside>
+    }
+  }
+</div>
+
+<ng-template #eventColumn>
+  <section class="column" aria-labelledby="active-events-title">
+    <div class="column-head">
+      <h2 id="active-events-title">אירועים פעילים <span>{{ counts().all }}</span></h2>
+      <div class="chips" role="group" aria-label="סינון">
+        <button type="button" [attr.aria-pressed]="filter() === 'all'" (click)="setFilter('all')">הכל</button>
+        <button type="button" [attr.aria-pressed]="filter() === 'new'" (click)="setFilter('new')">חדשים · {{ counts().received }}</button>
+        <button type="button" [attr.aria-pressed]="filter() === 'assigned'" (click)="setFilter('assigned')">שויכו · {{ counts().assigned }}</button>
+        <button type="button" [attr.aria-pressed]="filter() === 'high'" (click)="setFilter('high')">גבוהה · {{ counts().high }}</button>
+      </div>
+    </div>
+    <div class="cards">
+      @for (event of visibleEvents(); track event.eventId) {
+        <button
+          type="button"
+          class="event-card"
+          [class.selected]="event.eventId === selectedEventId()"
+          [attr.aria-pressed]="event.eventId === selectedEventId()"
+          (click)="selectEvent(event.eventId)">
+          <span class="card-top">
+            <span class="code">{{ shortId(event.eventId) }}</span>
+            <span [class]="'pill ' + priorityClass(event.priority)">{{ priorityLabel(event.priority) }}</span>
+            <span [class]="'pill ' + statusClass(event.status)">{{ statusLabel(event.status) }}</span>
+          </span>
+          <strong>{{ event.title }}</strong>
+          <span class="card-meta">
+            <span>{{ event.assignedEmployeeName ?? 'לא שויך' }}</span>
+            @if (event.address) {
+              <span dir="auto">{{ event.address }}</span>
+            }
+          </span>
+        </button>
+      } @empty {
+        <p class="muted">אין אירועים להצגה</p>
+      }
+    </div>
+  </section>
+</ng-template>
+
+<ng-template #detailColumn>
+  <section class="column" aria-labelledby="event-detail-title">
+    @if (selectedEvent(); as current) {
+      <div class="card-top">
+        <span class="code">{{ shortId(current.eventId) }}</span>
+        <span [class]="'pill ' + priorityClass(current.priority)">{{ priorityLabel(current.priority) }}</span>
+        <span [class]="'pill ' + statusClass(current.status)">{{ statusLabel(current.status) }}</span>
+      </div>
+      <h2 id="event-detail-title">{{ current.title }}</h2>
+      @if (current.description) {
+        <p class="lead">{{ current.description }}</p>
+      }
+      <dl class="facts">
+        <div>
+          <dt>כתובת</dt>
+          <dd dir="auto">{{ current.address || 'לא צוינה' }}</dd>
+        </div>
+        @if (mapsUrl(current); as url) {
+          <div>
+            <dt>מפה</dt>
+            <dd>
+              <a class="map-link" [href]="url" target="_blank" rel="noopener">
+                {{ current.latitude }}, {{ current.longitude }}
+              </a>
+            </dd>
+          </div>
+        }
+        <div>
+          <dt>מפעיל</dt>
+          <dd>{{ current.assignedEmployeeName ?? 'לא שויך' }}</dd>
+        </div>
+        <div>
+          <dt>עדיפות</dt>
+          <dd>{{ priorityLabel(current.priority) }}</dd>
+        </div>
+        <div>
+          <dt>סטטוס</dt>
+          <dd>{{ statusLabel(current.status) }}</dd>
+        </div>
+      </dl>
+      <button type="button" class="primary" (click)="focusAssign()">
+        {{ current.assignedEmployeeId ? 'העברה למפעיל' : 'שיוך למפעיל' }}
+      </button>
+      <div class="action-row">
+        <label for="event-priority">עדיפות</label>
+        <select id="event-priority" [value]="priorityValue()" (change)="onPriority($event)">
+          <option value="1">נמוכה</option>
+          <option value="2">רגילה</option>
+          <option value="3">גבוהה</option>
+        </select>
+        <button type="button" class="ghost" (click)="closeSelected()">סגירה</button>
+        <button type="button" class="danger" (click)="cancelSelected()">ביטול</button>
+      </div>
+      <h3 id="assignees">למי לשייך</h3>
+      <ul class="assign-list">
+        @for (operator of operators(); track operator.employeeId) {
+          <li>
+            <span class="avatar">{{ initials(operator.name) }}</span>
+            <span>
+              <strong>{{ operator.name }}</strong>
+              <span class="presence" [class.online]="operator.presence === online">{{ presenceLabel(operator.presence) }}</span>
+            </span>
+            <button
+              type="button"
+              class="mini"
+              [disabled]="operator.employeeId === current.assignedEmployeeId"
+              (click)="giveTo(operator.employeeId)">
+              {{ operator.employeeId === current.assignedEmployeeId ? 'משויך' : 'שייך' }}
+            </button>
+          </li>
+        } @empty {
+          <li class="muted">אין מפעילים</li>
+        }
+      </ul>
+      <h3>היסטוריה</h3>
+      @if (selectedHistory().length === 0) {
+        <p class="muted">אין היסטוריה</p>
+      } @else {
+        <ol class="timeline">
+          @for (entry of selectedHistory(); track entry.id) {
+            <li>
+              <time [attr.datetime]="entry.createdAt">{{ formatTime(entry.createdAt) }}</time>
+              <span>
+                @if (entry.statusBefore !== entry.statusAfter) {
+                  <strong>{{ statusLabel(entry.statusBefore) }} ← {{ statusLabel(entry.statusAfter) }}</strong>
+                }
+                @if (entry.comment) {
+                  <span>{{ entry.comment }}</span>
+                }
+                @if (entry.employeeName) {
+                  <span class="muted">{{ entry.employeeName }}</span>
+                }
+              </span>
+            </li>
+          }
+        </ol>
+      }
+    } @else {
+      <h2 id="event-detail-title">אירוע</h2>
+      <p class="muted">בחרו אירוע מהרשימה</p>
+    }
+  </section>
+</ng-template>
+
+<ng-template #operatorColumn>
+  <section class="column" aria-labelledby="operator-rail-title">
+    <div class="column-head">
+      <h2 id="operator-rail-title">מפעילים</h2>
+      <span class="online-count">{{ onlineCount() }}/{{ operators().length }} מחוברים</span>
+    </div>
+    <ul class="people">
+      @for (operator of operators(); track operator.employeeId) {
+        <li class="person">
+          <span class="avatar">{{ initials(operator.name) }}</span>
+          <span>
+            <strong>{{ operator.name }}</strong>
+            <span class="presence" [class.online]="operator.presence === online">{{ presenceLabel(operator.presence) }}</span>
+          </span>
+          <span class="count">{{ assignedCount(operator.employeeId) }}</span>
+        </li>
+      } @empty {
+        <li class="muted">אין מפעילים</li>
+      }
+    </ul>
+  </section>
+</ng-template>

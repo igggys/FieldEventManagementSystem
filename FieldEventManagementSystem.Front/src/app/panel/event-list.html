@@ -1,0 +1,30 @@
+<section class="section" [attr.aria-labelledby]="headingId()">
+  <h2 [id]="headingId()">{{ heading() }}</h2>
+  @if (events().length === 0) {
+    <p class="empty">{{ emptyText() }}</p>
+  } @else {
+    <div class="list">
+      @for (event of events(); track event.eventId) {
+        <button
+          type="button"
+          class="item"
+          [class.selected]="event.eventId === selectedEventId()"
+          [attr.aria-pressed]="event.eventId === selectedEventId()"
+          (click)="selectEvent.emit(event.eventId)">
+          <span class="event-title">{{ event.title }}</span>
+          <span class="meta">
+            <span>{{ statusLabel(event.status) }}</span>
+            <span>{{ priorityLabel(event.priority) }}</span>
+            <span>{{ event.assignedEmployeeName ?? 'לא שויך' }}</span>
+          </span>
+          @if (event.address) {
+            <span class="meta" dir="auto">{{ event.address }}</span>
+          }
+          @if (event.latitude != null && event.longitude != null) {
+            <span class="meta" dir="ltr">{{ event.latitude }}, {{ event.longitude }}</span>
+          }
+        </button>
+      }
+    </div>
+  }
+</section>

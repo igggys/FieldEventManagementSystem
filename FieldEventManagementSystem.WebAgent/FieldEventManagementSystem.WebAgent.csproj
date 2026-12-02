@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FieldEventManagementSystem.WebAgent.ApplicationModel\FieldEventManagementSystem.WebAgent.ApplicationModel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="License.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <Target Name="CopySagaScripts" AfterTargets="Build">
+    <ItemGroup>
+      <SagaScripts Include="$(MSBuildThisFileDirectory)..\FieldEventManagementSystem.WebAgent.ServiceModel.Implementation\$(OutputPath)NServiceBus.Persistence.Sql\**\*.sql" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SagaScripts)" DestinationFiles="@(SagaScripts->'$(OutputPath)NServiceBus.Persistence.Sql\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

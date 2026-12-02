@@ -1,0 +1,58 @@
+<section class="section" aria-labelledby="actions-title">
+  <h2 id="actions-title">פעולות על האירוע</h2>
+  @if (event(); as current) {
+    <p class="event-title">{{ current.title }}</p>
+    <p class="meta">
+      <span>{{ statusLabel(current.status) }}</span>
+      <span>{{ priorityLabel(current.priority) }}</span>
+      <span>{{ current.assignedEmployeeName ?? 'לא שויך' }}</span>
+    </p>
+    @if (current.description) {
+      <p class="comment">{{ current.description }}</p>
+    }
+    @if (current.address) {
+      <p class="meta" dir="auto">{{ current.address }}</p>
+    }
+    @if (canAssign()) {
+      <form class="form" (submit)="submitAssign($event)">
+        <label for="assign-operator">שיוך למפעיל</label>
+        <select id="assign-operator" [value]="assignTo()" (change)="onAssignTo($event)">
+          <option value="">בחרו מפעיל</option>
+          @for (operator of operators(); track operator.employeeId) {
+            <option [value]="operator.employeeId">{{ operator.name }} · {{ presenceLabel(operator.presence) }}</option>
+          }
+        </select>
+        <button class="button" type="submit" [disabled]="assignTo() === ''">שיוך</button>
+      </form>
+    }
+    @if (canChange() && current.assignedEmployeeId) {
+      <form class="form" (submit)="submitTransfer($event)">
+        <label for="transfer-operator">העברה למפעיל אחר</label>
+        <select id="transfer-operator" [value]="transferTo()" (change)="onTransferTo($event)">
+          <option value="">בחרו מפעיל</option>
+          @for (operator of transferTargets(); track operator.employeeId) {
+            <option [value]="operator.employeeId">{{ operator.name }} · {{ presenceLabel(operator.presence) }}</option>
+          }
+        </select>
+        <button class="button" type="submit" [disabled]="transferTo() === ''">העברה</button>
+      </form>
+    }
+    @if (canChange()) {
+      <form class="form" (submit)="submitPriority($event)">
+        <label for="event-priority">עדיפות</label>
+        <select id="event-priority" [value]="priority()" (change)="onPriority($event)">
+          <option value="1">נמוכה</option>
+          <option value="2">רגילה</option>
+          <option value="3">גבוהה</option>
+        </select>
+        <button class="button" type="submit">עדכון עדיפות</button>
+      </form>
+      <div class="button-row">
+        <button class="button" type="button" (click)="closeEvent()">סגירה</button>
+        <button class="button danger" type="button" (click)="cancelEvent()">ביטול</button>
+      </div>
+    }
+  } @else {
+    <p class="empty">בחרו אירוע מהרשימה</p>
+  }
+</section>

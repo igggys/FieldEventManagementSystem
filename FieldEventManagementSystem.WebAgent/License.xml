@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<license type="Non-Production Development" Applications="All" expiration="2027-02-24" id="c74a542b-b08b-42b3-ad59-b7c9eead835a">
+  <name>igggys@gmail.com</name>
+  <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+    <SignedInfo>
+      <CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315" />
+      <SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1" />
+      <Reference URI="">
+        <Transforms>
+          <Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" />
+        </Transforms>
+        <DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1" />
+        <DigestValue>ByQURsm0TCc349U47eekpd0YjO0=</DigestValue>
+      </Reference>
+    </SignedInfo>
+    <SignatureValue>SiMmx/gR0hPEbUXaA4hiIZNhylnoLy2WxviqTvrqMPp2unDHsB6DhrmFeBZLMqU3FvbVVVqU7V7UhIIbt5curdIouJUW9WDaehV7wwIh+G/DSr1CWM1Xv/b0oFv4IIxWSm0gufBQLCjmUOoVVIY6M2P8Dw+LVygjXJczYWaMyDw=</SignatureValue>
+  </Signature>
+</license>
