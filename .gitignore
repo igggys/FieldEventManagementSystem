@@ -31,6 +31,9 @@ yarn-error.log*
 logs/
 *.log
 
+## Local Backend overrides (SQL Express, not on GitHub)
+FieldEventManagementSystem.BackendApplication/appsettings.Development.json
+
 ## OS / tools
 Thumbs.db
 .DS_Store

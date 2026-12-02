@@ -7,6 +7,7 @@ import { Component, input, output, signal } from '@angular/core';
 })
 export class OperatorComment {
   readonly eventSelected = input(false);
+  readonly eventTitle = input<string | null>(null);
   readonly sendComment = output<string>();
 
   protected readonly text = signal('');

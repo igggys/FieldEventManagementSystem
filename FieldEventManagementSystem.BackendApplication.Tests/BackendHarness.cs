@@ -44,6 +44,20 @@ namespace FieldEventManagementSystem.BackendApplication.Tests
             return new EmployeesService(Repository, Hasher, Desk, NullLogger<EmployeesService>.Instance);
         }
 
+        public AuthenticationService AuthenticationService()
+        {
+            return new AuthenticationService(
+                Repository,
+                Hasher,
+                Microsoft.Extensions.Options.Options.Create(new FieldEventManagementSystem.Options.Authentication
+                {
+                    Issuer = "test",
+                    Audience = "test",
+                    SigningKey = "0123456789abcdef0123456789abcdef",
+                    TokenLifetimeMinutes = 60
+                }));
+        }
+
         public EventSource AddWebSource()
         {
             var source = new EventSource

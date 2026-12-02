@@ -11,6 +11,7 @@
       <button type="button" [attr.aria-current]="view() === 'events' ? 'page' : null" (click)="openView('events')">אירועים</button>
       <button type="button" [attr.aria-current]="view() === 'operators' ? 'page' : null" (click)="openView('operators')">מפעילים</button>
       <button type="button" [attr.aria-current]="view() === 'staff' ? 'page' : null" (click)="openView('staff')">עובדים</button>
+      <button type="button" [attr.aria-current]="view() === 'account' ? 'page' : null" (click)="openView('account')">חשבון</button>
       <button type="button" [attr.aria-current]="view() === 'notices' ? 'page' : null" (click)="openView('notices')">הודעות</button>
     </nav>
     <div class="tools">
@@ -108,6 +109,9 @@
                   <span class="avatar">{{ initials(operator.name) }}</span>
                   <span>
                     <strong>{{ operator.name }}</strong>
+                    @if (operatorEmail(operator.employeeId); as email) {
+                      <span class="muted" dir="ltr">{{ email }}</span>
+                    }
                     <span class="presence" [class.online]="operator.presence === online">{{ presenceLabel(operator.presence) }}</span>
                   </span>
                   <span class="count">{{ assignedCount(operator.employeeId) }}</span>
@@ -126,6 +130,12 @@
               <p class="muted">אין מפעילים</p>
             }
           </div>
+        </section>
+      }
+      @case ('account') {
+        <section class="column wide" aria-labelledby="account-page-title">
+          <h2 id="account-page-title">חשבון</h2>
+          <app-account />
         </section>
       }
       @case ('staff') {

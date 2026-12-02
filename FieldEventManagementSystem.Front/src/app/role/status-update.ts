@@ -15,6 +15,7 @@ const operatorMoves: Partial<Record<EventStatus, readonly EventStatus[]>> = {
 })
 export class StatusUpdate {
   readonly status = input<EventStatus | null>(null);
+  readonly eventTitle = input<string | null>(null);
   readonly changeStatus = output<EventStatus>();
 
   protected readonly moves = computed(() => {

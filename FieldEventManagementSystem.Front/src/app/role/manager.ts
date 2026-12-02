@@ -3,21 +3,23 @@ import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime } from 'rxjs';
 import { EmployeeType } from '../employee-type';
+import { Account } from '../login/account';
 import { Authentication } from '../login/authentication';
 import { EmployeePresence } from '../panel/employee-presence';
 import { EventPriority } from '../panel/event-priority';
 import { EventStatus } from '../panel/event-status';
+import { mapsUrl } from '../panel/maps';
 import { presenceLabel, priorityLabel, statusLabel } from '../panel/panel-labels';
 import { PanelClaim, PanelEvent, PanelHistoryEntry, PanelNotice, PanelOperator } from '../panel/panel.models';
-import { EmployeeAdmin, Panels } from '../panel/panels';
+import { EmployeeAdmin, OperatorDetails, Panels } from '../panel/panels';
 import { PresenceConnection } from '../presence/presence';
 
-type DeskView = 'board' | 'events' | 'operators' | 'notices' | 'staff';
+type DeskView = 'board' | 'events' | 'operators' | 'notices' | 'staff' | 'account';
 type DeskFilter = 'all' | 'new' | 'assigned' | 'progress' | 'waiting' | 'high';
 
 @Component({
   selector: 'app-manager',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, Account],
   templateUrl: './manager.html',
   styleUrl: './manager.css',
 })
@@ -36,6 +38,7 @@ export class Manager {
   protected readonly noticesOpen = signal(false);
   protected readonly toastDismissed = signal(false);
   protected readonly operators = signal<readonly PanelOperator[]>([]);
+  protected readonly operatorDetails = signal<readonly OperatorDetails[]>([]);
   protected readonly events = signal<readonly PanelEvent[]>([]);
   private readonly history = signal<readonly PanelHistoryEntry[]>([]);
   protected readonly notices = signal<readonly PanelNotice[]>([]);
@@ -126,6 +129,7 @@ export class Manager {
     this.presence.changed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((update) => {
       this.presenceUpdates.set(update.employeeId.toLowerCase(), update.presence);
       this.operators.update((operators) => operators.map((operator) => this.withLatestPresence(operator)));
+      this.operatorDetails.update((operators) => operators.map((operator) => this.withLatestPresence(operator)));
     });
 
     this.presence.deskChanged.pipe(debounceTime(250), takeUntilDestroyed(this.destroyRef)).subscribe((update) => {
@@ -223,11 +227,11 @@ export class Manager {
   }
 
   protected mapsUrl(event: PanelEvent): string | null {
-    if (event.latitude == null || event.longitude == null) {
-      return null;
-    }
+    return mapsUrl(event.latitude, event.longitude);
+  }
 
-    return `https://www.google.com/maps?q=${event.latitude},${event.longitude}`;
+  protected operatorEmail(employeeId: string): string | null {
+    return this.operatorDetails().find((item) => item.employeeId === employeeId)?.email ?? null;
   }
 
   protected roleLabel(type: EmployeeType): string {
@@ -437,7 +441,7 @@ export class Manager {
     }
   }
 
-  private withLatestPresence(operator: PanelOperator): PanelOperator {
+  private withLatestPresence<T extends { employeeId: string; presence: EmployeePresence }>(operator: T): T {
     const presence = this.presenceUpdates.get(operator.employeeId.toLowerCase());
     return presence == null ? operator : { ...operator, presence };
   }
@@ -490,10 +494,20 @@ export class Manager {
           this.notices.set(panel.notices);
           this.claims.set(panel.claims ?? []);
           this.toastDismissed.set(false);
+          this.reloadOperators();
         },
         error: () => {
           this.loadError.set('טעינת הנתונים נכשלה');
         },
+      });
+  }
+
+  private reloadOperators(): void {
+    this.panels
+      .operators()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (operators) => this.operatorDetails.set(operators.map((operator) => this.withLatestPresence(operator))),
       });
   }
 

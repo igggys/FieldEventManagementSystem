@@ -1,6 +1,7 @@
 namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
 {
     using FieldEventManagementSystem.BackendApplication.ServiceModel;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
     [Route("api/[controller]")]
@@ -18,6 +19,25 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
                 return Unauthorized("Invalid email or password.");
 
             return Ok(response);
+        }
+
+        [HttpPut("Password")]
+        [Authorize]
+        public async Task<IActionResult> Password([FromBody] ChangeOwnPasswordRequest request, CancellationToken cancellationToken)
+        {
+            var employeeId = User.EmployeeId();
+            if (employeeId is null)
+                return Unauthorized();
+
+            try
+            {
+                await authenticationService.ChangePasswordAsync(employeeId.Value, request, cancellationToken);
+                return Ok();
+            }
+            catch (DeskException exception)
+            {
+                return StatusCode(exception.StatusCode, exception.Message);
+            }
         }
     }
 }

@@ -1,7 +1,10 @@
 <section class="section" aria-labelledby="comment-title">
   <h2 id="comment-title">הערה למוקד</h2>
+  @if (eventTitle(); as title) {
+    <p class="meta">{{ title }}</p>
+  }
   @if (!eventSelected()) {
-    <p class="empty">בחרו אירוע מהרשימה</p>
+    <p class="empty">בחרו אירוע מהרשימה «האירועים שלי»</p>
   } @else {
     <form class="form" (submit)="submit($event)">
       <label for="operator-comment">הערה</label>

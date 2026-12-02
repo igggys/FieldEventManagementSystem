@@ -3,6 +3,7 @@
   [name]="name"
   [items]="menu"
   [section]="section()"
+  [connected]="connected()"
   (sectionChange)="openSection($event)"
   (logout)="logout()">
   @if (loadError(); as message) {
@@ -10,7 +11,7 @@
   }
   @switch (section()) {
     @case ('events') {
-      <div class="page">
+      <div class="page split">
         <app-event-list
           [heading]="'האירועים שלי'"
           [headingId]="'assigned-events-title'"
@@ -18,16 +19,44 @@
           [events]="events()"
           [selectedEventId]="selectedEventId()"
           (selectEvent)="selectEvent($event)" />
+        <section class="section" aria-labelledby="operator-event-detail">
+          @if (selectedEvent(); as current) {
+            <h2 id="operator-event-detail">{{ current.title }}</h2>
+            <p class="meta">{{ statusLabel(current.status) }} · {{ priorityLabel(current.priority) }}</p>
+            @if (current.description) {
+              <p class="meta">{{ current.description }}</p>
+            }
+            @if (current.address) {
+              <p class="meta" dir="auto">{{ current.address }}</p>
+            }
+            @if (mapsUrl(current.latitude, current.longitude); as url) {
+              <p class="meta">
+                <a class="map-link" [href]="url" target="_blank" rel="noopener">
+                  {{ current.latitude }}, {{ current.longitude }}
+                </a>
+              </p>
+            }
+          } @else {
+            <h2 id="operator-event-detail">אירוע</h2>
+            <p class="empty">בחרו אירוע מהרשימה</p>
+          }
+        </section>
       </div>
     }
     @case ('status') {
       <div class="page">
-        <app-status-update [status]="selectedEvent()?.status ?? null" (changeStatus)="changeStatus($event)" />
+        <app-status-update
+          [status]="selectedEvent()?.status ?? null"
+          [eventTitle]="selectedEvent()?.title ?? null"
+          (changeStatus)="changeStatus($event)" />
       </div>
     }
     @case ('comment') {
       <div class="page">
-        <app-operator-comment [eventSelected]="selectedEvent() !== null" (sendComment)="sendComment($event)" />
+        <app-operator-comment
+          [eventSelected]="selectedEvent() !== null"
+          [eventTitle]="selectedEvent()?.title ?? null"
+          (sendComment)="sendComment($event)" />
       </div>
     }
     @case ('claim') {
@@ -37,12 +66,20 @@
     }
     @case ('history') {
       <div class="page">
+        @if (selectedEvent(); as current) {
+          <p class="meta">{{ current.title }}</p>
+        }
         <app-event-history [entries]="selectedHistory()" />
       </div>
     }
     @case ('notices') {
       <div class="page">
         <app-notices [notices]="notices()" />
+      </div>
+    }
+    @case ('account') {
+      <div class="page">
+        <app-account />
       </div>
     }
   }

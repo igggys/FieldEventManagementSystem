@@ -6,6 +6,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
     using FieldEventManagementSystem.BackendApplication.ServiceModel;
     using FieldEventManagementSystem.DataManagement.EntityModel.Implementation;
     using FieldEventManagementSystem.DomainModel;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Options;
     using Microsoft.IdentityModel.Tokens;
     using AuthenticationOptions = FieldEventManagementSystem.Options.Authentication;
@@ -24,6 +25,23 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
                 return null;
 
             return CreateToken(employee);
+        }
+
+        public async Task ChangePasswordAsync(Guid employeeId, ChangeOwnPasswordRequest request, CancellationToken cancellationToken)
+        {
+            var current = (request.CurrentPassword ?? string.Empty);
+            var next = (request.NewPassword ?? string.Empty).Trim();
+            if (current.Length == 0 || next.Length == 0)
+                throw new DeskException(StatusCodes.Status400BadRequest, "Current and new password are required.");
+
+            var employee = await repository.FindEmployeeByIdAsync(employeeId, cancellationToken);
+            if (employee is null || !employee.IsActive)
+                throw new DeskException(StatusCodes.Status404NotFound, "Employee was not found.");
+            if (!hasher.VerifyPassword(employee, current))
+                throw new DeskException(StatusCodes.Status400BadRequest, "Current password is invalid.");
+
+            hasher.HashPassword(employee, next);
+            await repository.SaveChangesAsync(cancellationToken);
         }
 
         private LoginResponse CreateToken(Employee employee)

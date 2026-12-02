@@ -1,0 +1,21 @@
+<section class="account" aria-labelledby="account-title">
+  <h2 id="account-title">שינוי סיסמה</h2>
+  <form (submit)="submit($event)">
+    <label>
+      סיסמה נוכחית
+      <input type="password" autocomplete="current-password" [value]="currentPassword()" (input)="onField('current', $event)" />
+    </label>
+    <label>
+      סיסמה חדשה
+      <input type="password" autocomplete="new-password" [value]="newPassword()" (input)="onField('next', $event)" />
+    </label>
+    <label>
+      אישור סיסמה
+      <input type="password" autocomplete="new-password" [value]="confirmPassword()" (input)="onField('confirm', $event)" />
+    </label>
+    @if (message(); as text) {
+      <p [class]="failed() ? 'error' : 'ok'" role="status">{{ text }}</p>
+    }
+    <button type="submit" [disabled]="submitting()">עדכון</button>
+  </form>
+</section>

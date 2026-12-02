@@ -841,6 +841,46 @@ def build():
         "повторный assign даёт 409; снимок панели содержит координаты; создание сотрудника и запрет снять последнего менеджера.",
     )
 
+    add_heading(document, "10.1. Конфигурация appsettings", 2)
+    add_paragraph(
+        document,
+        "appsettings.json и appsettings.Development.json содержат один и тот же набор ключей, в одном порядке: "
+        "Logging, Serilog, AllowedHosts, Hosting, Cors, Authentication, WebAgent, SqlConnection, ServiceBus, Mail. "
+        "ASPNETCORE_ENVIRONMENT=Development подмешивает второй файл поверх первого, но Hosting:Mode в нём задан явно "
+        "и не выводится из имени среды. Пустой Mode, как и любое значение кроме Test/Production, не даёт хосту стартовать.",
+    )
+    add_table(
+        document,
+        ["Файл", "Hosting:Mode", "SqlConnection / ServiceBus", "Swagger"],
+        [
+            [
+                "appsettings.json",
+                "Production",
+                "Удалённый SQL (бизнес-каталог и транспортная БД очереди)",
+                "Выключен",
+            ],
+            [
+                "appsettings.Development.json",
+                "Test",
+                "Локальный SQL Express, те же имена каталогов FieldEventManagementSystemDB и FieldEventManagementSystemTransportDB",
+                "Включён",
+            ],
+        ],
+        col_widths=[4.4, 3.2, 6.6, 2.8],
+    )
+    add_caption(document, "Таблица 10а. Два файла настроек Backend")
+    add_paragraph(
+        document,
+        "Строки подключения приведены к одному синтаксису: Server, Database, User Id, Password, Encrypt, "
+        "TrustServerCertificate, MultipleActiveResultSets. "
+        "Cors, Authentication (Issuer, Audience, TokenLifetimeMinutes, SigningKey) и WebAgent:ApiKey в обоих файлах совпадают: "
+        "JWT и ключ Agent не зависят от режима. "
+        "Mail (Host, Port, EnableSsl, UserName, Password, FromName, RetryCount, RetrySeconds) тоже общий: "
+        "письмо оператору при назначении работает и в Test, и в Production. "
+        "Старт без SqlConnection, без валидного Authentication, без WebAgent:ApiKey, без Cors:Origins или без Hosting:Mode — "
+        "InvalidOperationException.",
+    )
+
     add_heading(document, "11. Сводка", 1)
     add_table(
         document,

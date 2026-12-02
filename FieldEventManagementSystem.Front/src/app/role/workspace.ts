@@ -15,6 +15,7 @@ export class Workspace {
   readonly name = input.required<string>();
   readonly items = input.required<readonly WorkspaceItem[]>();
   readonly section = input.required<string>();
+  readonly connected = input(false);
   readonly sectionChange = output<string>();
   readonly logout = output<void>();
 

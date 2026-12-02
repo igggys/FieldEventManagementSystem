@@ -18,6 +18,11 @@
   color: #991b1b;
 }
 
+.map-link {
+  color: #2563eb;
+  font-weight: 600;
+}
+
 @media (min-width: 960px) {
   .page.split {
     grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr);

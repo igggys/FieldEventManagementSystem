@@ -1,7 +1,10 @@
 <section class="section" aria-labelledby="status-update-title">
   <h2 id="status-update-title">עדכון סטטוס</h2>
+  @if (eventTitle(); as title) {
+    <p class="meta">{{ title }}</p>
+  }
   @if (status() == null) {
-    <p class="empty">בחרו אירוע מהרשימה</p>
+    <p class="empty">בחרו אירוע מהרשימה «האירועים שלי»</p>
   } @else if (moves().length === 0) {
     <p class="empty">אין מעבר זמין</p>
   } @else {

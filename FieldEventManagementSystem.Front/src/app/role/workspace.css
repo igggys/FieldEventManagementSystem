@@ -40,6 +40,31 @@
   font-size: 0.95rem;
 }
 
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.45rem 0 0;
+  color: var(--color-muted-foreground);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.live.on {
+  color: #15803d;
+}
+
+.live.on .dot {
+  background: #22c55e;
+}
+
 .nav {
   display: grid;
   gap: 0.35rem;

@@ -3,6 +3,10 @@
     <div class="identity">
       <p class="role">{{ role() }}</p>
       <p class="name">{{ name() }}</p>
+      <p class="live" [class.on]="connected()">
+        <span class="dot" aria-hidden="true"></span>
+        {{ connected() ? 'חיבור פעיל' : 'אין חיבור' }}
+      </p>
     </div>
     <nav class="nav" aria-label="תפריט">
       @for (item of items(); track item.id) {
