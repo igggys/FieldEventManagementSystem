@@ -2,7 +2,6 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
 {
     using System.IdentityModel.Tokens.Jwt;
     using System.Security.Claims;
-    using FieldEventManagementSystem.DomainModel;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.SignalR;
 
@@ -12,18 +11,12 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
         public override async Task OnConnectedAsync()
         {
             var employeeId = EmployeeId();
-            if (employeeId is null)
+            if (employeeId is null || !await presence.ConnectedAsync(employeeId.Value, Context.ConnectionId))
             {
                 Context.Abort();
                 return;
             }
 
-            await Groups.AddToGroupAsync(Context.ConnectionId, DeskGroups.Employee(employeeId.Value));
-            var role = Context.User?.FindFirstValue(ClaimTypes.Role);
-            if (role is nameof(EmployeeType.Manager) or nameof(EmployeeType.FieldOperator))
-                await Groups.AddToGroupAsync(Context.ConnectionId, DeskGroups.Role(role));
-
-            await presence.ConnectedAsync(employeeId.Value, Context.ConnectionId);
             await base.OnConnectedAsync();
         }
 

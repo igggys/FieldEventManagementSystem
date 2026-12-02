@@ -8,17 +8,27 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
     using Microsoft.Extensions.DependencyInjection;
 
     public class PresenceService(IServiceScopeFactory scopes, IHubContext<PresenceHub> hub, PresenceTracker tracker)
+        : IDeskMembership
     {
         private static readonly TimeSpan OfflineDelay = TimeSpan.FromSeconds(5);
         private readonly ConcurrentDictionary<Guid, CancellationTokenSource> offlineTimers = new();
 
-        public async Task ConnectedAsync(Guid employeeId, string connectionId)
+        public async Task<bool> ConnectedAsync(Guid employeeId, string connectionId)
         {
-            CancelOffline(employeeId);
-            if (!tracker.Add(employeeId, connectionId))
-                return;
+            using var scope = scopes.CreateScope();
+            var repository = scope.ServiceProvider.GetRequiredService<Repository>();
+            var employee = await repository.FindEmployeeByIdAsync(employeeId, CancellationToken.None);
+            if (employee is null || !employee.IsActive)
+                return false;
 
-            await UpdateAsync(employeeId, EmployeeStatus.Online);
+            await hub.Groups.AddToGroupAsync(connectionId, DeskGroups.Employee(employeeId));
+            await hub.Groups.AddToGroupAsync(connectionId, DeskGroups.Role(employee.EmployeeType.ToString()));
+
+            CancelOffline(employeeId);
+            if (tracker.Add(employeeId, connectionId))
+                await UpdateAsync(employeeId, EmployeeStatus.Online);
+
+            return true;
         }
 
         public async Task DisconnectedAsync(Guid employeeId, string connectionId, bool immediate)
@@ -54,6 +64,26 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             await UpdateAsync(employeeId, EmployeeStatus.Offline);
         }
 
+        public async Task SyncAsync(Guid employeeId, EmployeeType previousType, EmployeeType nextType, bool active)
+        {
+            foreach (var connectionId in tracker.List(employeeId))
+            {
+                if (previousType != nextType || !active)
+                    await hub.Groups.RemoveFromGroupAsync(connectionId, DeskGroups.Role(previousType.ToString()));
+
+                if (active)
+                    await hub.Groups.AddToGroupAsync(connectionId, DeskGroups.Role(nextType.ToString()));
+                else
+                    await hub.Groups.RemoveFromGroupAsync(connectionId, DeskGroups.Employee(employeeId));
+            }
+
+            if (!active)
+            {
+                CancelOffline(employeeId);
+                await UpdateAsync(employeeId, EmployeeStatus.Offline);
+            }
+        }
+
         private async Task UpdateAsync(Guid employeeId, EmployeeStatus status)
         {
             using var scope = scopes.CreateScope();
@@ -62,7 +92,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             if (!changed)
                 return;
 
-            await hub.Clients.All.SendAsync("PresenceChanged", new PresenceChangedResponse
+            await hub.Clients.Group(DeskGroups.Managers).SendAsync("PresenceChanged", new PresenceChangedResponse
             {
                 EmployeeId = employeeId,
                 Presence = status

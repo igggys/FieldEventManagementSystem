@@ -18,6 +18,7 @@ namespace FieldEventManagementSystem.BackendApplication.Tests
         public Repository Repository { get; }
         public Hasher Hasher { get; } = new();
         public IDeskPublisher Desk { get; } = Substitute.For<IDeskPublisher>();
+        public IDeskMembership Membership { get; } = Substitute.For<IDeskMembership>();
         public IMailNotificationService Mail { get; } = Substitute.For<IMailNotificationService>();
 
         public BackendHarness()
@@ -46,7 +47,7 @@ namespace FieldEventManagementSystem.BackendApplication.Tests
 
         public EmployeesService EmployeesService()
         {
-            return new EmployeesService(Repository, Hasher, Desk, NullLogger<EmployeesService>.Instance);
+            return new EmployeesService(Repository, Hasher, Desk, Membership, NullLogger<EmployeesService>.Instance);
         }
 
         public AuthenticationService AuthenticationService()

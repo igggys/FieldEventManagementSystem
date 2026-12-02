@@ -10,6 +10,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
         Repository repository,
         Hasher hasher,
         IDeskPublisher desk,
+        IDeskMembership membership,
         ILogger<EmployeesService> logger)
     {
         public async Task<IReadOnlyList<EmployeeAdminResponse>> ListAsync(CancellationToken cancellationToken)
@@ -62,6 +63,8 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
 
             await EnsureLastManagerAsync(employee, type, request.IsActive, cancellationToken);
 
+            var previousType = employee.EmployeeType;
+            var previousActive = employee.IsActive;
             employee.Name = name;
             employee.Email = email;
             employee.PhoneNumber = phone;
@@ -69,6 +72,8 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             employee.IsActive = request.IsActive;
             await repository.SaveChangesAsync(cancellationToken);
             logger.LogInformation("Employee {EmployeeId} updated.", employee.Id);
+            if (previousType != type || previousActive != request.IsActive)
+                await membership.SyncAsync(employee.Id, previousType, type, request.IsActive);
             await desk.PublishAsync("staff");
             return ToResponse(employee);
         }

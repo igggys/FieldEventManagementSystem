@@ -66,5 +66,53 @@ namespace FieldEventManagementSystem.BackendApplication.Tests
 
             Assert.Equal(409, error.StatusCode);
         }
+
+        [Fact]
+        public async Task Update_syncs_groups_when_role_changes()
+        {
+            using var harness = new BackendHarness();
+            harness.AddManager();
+            var employee = harness.AddOperator();
+            var service = harness.EmployeesService();
+
+            await service.UpdateAsync(employee.Id, new UpdateEmployeeRequest
+            {
+                Name = employee.Name,
+                Email = employee.Email,
+                PhoneNumber = employee.PhoneNumber,
+                EmployeeType = EmployeeType.Manager,
+                IsActive = true
+            }, CancellationToken.None);
+
+            await harness.Membership.Received(1).SyncAsync(
+                employee.Id,
+                EmployeeType.FieldOperator,
+                EmployeeType.Manager,
+                true);
+        }
+
+        [Fact]
+        public async Task Update_syncs_groups_when_deactivated()
+        {
+            using var harness = new BackendHarness();
+            harness.AddManager();
+            var employee = harness.AddOperator();
+            var service = harness.EmployeesService();
+
+            await service.UpdateAsync(employee.Id, new UpdateEmployeeRequest
+            {
+                Name = employee.Name,
+                Email = employee.Email,
+                PhoneNumber = employee.PhoneNumber,
+                EmployeeType = EmployeeType.FieldOperator,
+                IsActive = false
+            }, CancellationToken.None);
+
+            await harness.Membership.Received(1).SyncAsync(
+                employee.Id,
+                EmployeeType.FieldOperator,
+                EmployeeType.FieldOperator,
+                false);
+        }
     }
 }

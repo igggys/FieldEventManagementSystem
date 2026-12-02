@@ -123,6 +123,7 @@
             services.AddSingleton<IDeskPublisher, DeskPublisher>();
             services.AddSingleton<PresenceTracker>();
             services.AddSingleton<PresenceService>();
+            services.AddSingleton<IDeskMembership>(provider => provider.GetRequiredService<PresenceService>());
             services.AddRepository(connectionString);
             services.AddMailNotification(configuration);
             return services;

@@ -531,10 +531,14 @@ def build():
     add_paragraph(
         document,
         "PresenceTracker хранит в памяти набор ConnectionId на каждого сотрудника. "
-        "OnConnectedAsync разбирает sub/NameIdentifier; если идентификатора нет — Context.Abort. "
-        "PresenceService.ConnectedAsync отменяет отложенный Offline и, если это первое соединение сотрудника, "
-        "пишет Employees.EmployeeStatus = Online и рассылает Clients.All PresenceChanged { employeeId, presence }. "
-        "Вторая вкладка того же человека набор только пополняет, повторного Online нет.",
+        "OnConnectedAsync разбирает sub/NameIdentifier и зовёт PresenceService.ConnectedAsync: "
+        "неактивный или неизвестный сотрудник — Context.Abort. "
+        "Группы берутся из текущей роли в БД, не из JWT: employee:{id} и role:Manager / role:FieldOperator. "
+        "Если это первое соединение сотрудника, пишется Employees.EmployeeStatus = Online "
+        "и PresenceChanged { employeeId, presence } уходит только в группу менеджеров. "
+        "Вторая вкладка того же человека набор только пополняет, повторного Online нет. "
+        "Смена роли или деактивация в админке вызывает IDeskMembership.SyncAsync: открытые соединения "
+        "перекладываются в новую role-группу или снимаются с групп сразу, без ожидания reconnect.",
     )
     add_paragraph(
         document,
@@ -549,7 +553,7 @@ def build():
     add_paragraph(
         document,
         "IDeskPublisher (реализация DeskPublisher) шлёт DeskChanged { kind, eventId } не в Clients.All, а в SignalR-группы. "
-        "При подключении PresenceHub добавляет соединение в role:Manager или role:FieldOperator (из JWT) и в employee:{id}. "
+        "При подключении соединение попадает в role:Manager или role:FieldOperator (роль из БД) и в employee:{id}. "
         "Диспетчеры всегда в группе менеджеров. Свободное событие (новое Received, assign/accept, close без исполнителя) "
         "идёт ещё в группу операторов — им нужен список свободных. Назначенное событие, заявка, комментарий и смена статуса "
         "идут менеджерам и конкретному технику (employee:{id}); при transfer — ещё предыдущему исполнителю. "
@@ -567,7 +571,7 @@ def build():
         document,
         ["Событие хаба", "Кто шлёт", "Когда", "Что делает Angular"],
         [
-            ["PresenceChanged", "PresenceService", "Первое подключение / Offline после 5 с или Leave", "Обновляет presence оператора на месте"],
+            ["PresenceChanged", "PresenceService", "Группа Manager: Online/Offline", "Обновляет presence оператора на месте"],
             ["DeskChanged event", "EventsReader, EventDeskService", "Группы Manager / Operators или employee:{id}", "reload снимка панели"],
             ["DeskChanged claim", "EventDeskService", "Manager + employee заявителя", "reload (заявки в notices менеджера)"],
             ["DeskChanged staff", "EmployeesService", "Только группа Manager", "reload панели и списка Employees"],

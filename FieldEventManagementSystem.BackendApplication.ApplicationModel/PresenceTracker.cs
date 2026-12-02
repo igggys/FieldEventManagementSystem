@@ -37,5 +37,14 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
         {
             return connections.TryGetValue(employeeId, out var set) && set.Count > 0;
         }
+
+        public IReadOnlyList<string> List(Guid employeeId)
+        {
+            if (!connections.TryGetValue(employeeId, out var set))
+                return [];
+
+            lock (set)
+                return [.. set];
+        }
     }
 }
