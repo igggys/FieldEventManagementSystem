@@ -8,6 +8,7 @@
   <Folder Name="/FieldEventManagementSystem.CommonDomainModel/">
     <Project Path="FieldEventManagementSystem.DomainModel.Implementation/FieldEventManagementSystem.DomainModel.Implementation.csproj" Id="50bbac0e-f6e3-42a4-b354-b208a7c48eb6" />
     <Project Path="FieldEventManagementSystem.DomainModel/FieldEventManagementSystem.DomainModel.csproj" Id="0010d7e7-396a-429f-b3aa-94afe4584195" />
+    <Project Path="FieldEventManagementSystem.DomainModel.Tests/FieldEventManagementSystem.DomainModel.Tests.csproj" Id="b91c4e2a-7f18-4d6b-9a33-0c8e5f2d1746" />
   </Folder>
   <Folder Name="/FieldEventManagementSystem.DataManagement/">
     <Project Path="FieldEventManagementSystem.DataManagement.EntityModel.Implementation/FieldEventManagementSystem.DataManagement.EntityModel.Implementation.csproj" Id="8168e114-ffd1-4473-9fea-4c5be056e9ed" />

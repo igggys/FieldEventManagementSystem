@@ -127,6 +127,18 @@ namespace FieldEventManagementSystem.BackendApplication.Tests
             return message;
         }
 
+        public EventMessage AddAssignedEvent(
+            Employee employee,
+            EventStatus status = EventStatus.Assigned,
+            string title = "Fire")
+        {
+            var message = AddReceivedEvent(title);
+            message.AssignedEmployeeId = employee.Id;
+            message.EventStatus = status;
+            Context.SaveChanges();
+            return message;
+        }
+
         public void Dispose()
         {
             Context.Dispose();

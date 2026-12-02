@@ -759,7 +759,10 @@ def build():
     add_heading(document, "8.3. Статусы, приоритет, комментарий, завершение", 2)
     add_paragraph(
         document,
-        "Допустимые переходы полевого оператора зафиксированы словарём: Assigned → InProgress, "
+        "Граф переходов живёт в EventTransitions (DomainModel.Implementation) — это state machine события. "
+        "CanMove описывает полный граф: Received → Assigned|Closed|Cancelled; Assigned → InProgress|Closed|Cancelled; "
+        "InProgress → AwaitingInfo|Closed|Cancelled; AwaitingInfo → InProgress|Closed|Cancelled; терминальные Closed и Cancelled "
+        "не имеют выхода. OperatorCanMove — подмножество полевого оператора: Assigned → InProgress, "
         "InProgress → AwaitingInfo, AwaitingInfo → InProgress. Иной переход — 409. "
         "Событие должно быть назначено именно этому оператору (иначе 403) и не быть терминальным (иначе 409). "
         "Приоритет меняет только менеджер: Low / Normal / High, история с комментарием «Priority changed to …», статус не меняется. "
@@ -836,9 +839,12 @@ def build():
     add_figure(document, "health-ui.png", "Рисунок 1. Страница /health-ui BackendApplication")
     add_paragraph(
         document,
-        "Автотесты — проект FieldEventManagementSystem.BackendApplication.Tests (xUnit, InMemory EF, параллелизм выключен): "
-        "назначение ставит оператора, очередь письма и DeskChanged; email без «@» письмо не ставит; "
-        "повторный assign даёт 409; снимок панели содержит координаты; создание сотрудника и запрет снять последнего менеджера.",
+        "Автотесты state machine — проект FieldEventManagementSystem.DomainModel.Tests: полная матрица CanMove / OperatorCanMove "
+        "по всем парам EventStatus, запрет пропуска Received→InProgress, отсутствие выхода из Closed/Cancelled, "
+        "оператор не закрывает и не отменяет. BackendApplication.Tests (xUnit, InMemory EF) проверяет, что стол реально "
+        "применяет эту машину: назначение, письмо, 409 на повторный assign, разрешённый Assigned→InProgress с записью истории, "
+        "запрет skip и close от оператора, close менеджером из Received и отказ закрыть уже закрытое; "
+        "снимок панели содержит координаты; создание сотрудника и запрет снять последнего менеджера.",
     )
 
     add_heading(document, "10.1. Конфигурация appsettings", 2)

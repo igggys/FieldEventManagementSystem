@@ -2,6 +2,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
 {
     using FieldEventManagementSystem.DataManagement.EntityModel.Implementation;
     using FieldEventManagementSystem.DomainModel;
+    using FieldEventManagementSystem.DomainModel.Implementation;
     using FieldEventManagementSystem.Notification.Mail;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
@@ -12,18 +13,11 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
         IMailNotificationService mail,
         ILogger<EventDeskService> logger)
     {
-        private static readonly Dictionary<EventStatus, EventStatus[]> OperatorMoves = new()
-        {
-            [EventStatus.Assigned] = [EventStatus.InProgress],
-            [EventStatus.InProgress] = [EventStatus.AwaitingInfo],
-            [EventStatus.AwaitingInfo] = [EventStatus.InProgress]
-        };
-
         public async Task AssignAsync(Guid eventId, Guid operatorId, Guid managerId, CancellationToken cancellationToken)
         {
             var message = await LoadEventAsync(eventId, cancellationToken);
             EnsureNotTerminal(message);
-            if (message.EventStatus != EventStatus.Received || message.AssignedEmployeeId is not null)
+            if (message.AssignedEmployeeId is not null || !EventTransitions.CanMove(message.EventStatus, EventStatus.Assigned))
                 throw new DeskException(StatusCodes.Status409Conflict, "Event is not available for assignment.");
 
             var employee = await LoadOperatorAsync(operatorId, cancellationToken);
@@ -79,7 +73,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
         public async Task ChangeOperatorStatusAsync(Guid eventId, EventStatus status, Guid operatorId, CancellationToken cancellationToken)
         {
             var message = await LoadAssignedToAsync(eventId, operatorId, cancellationToken);
-            if (!OperatorMoves.TryGetValue(message.EventStatus, out var allowed) || !allowed.Contains(status))
+            if (!EventTransitions.OperatorCanMove(message.EventStatus, status))
                 throw new DeskException(StatusCodes.Status409Conflict, "This status change is not allowed.");
 
             var before = message.EventStatus;
@@ -157,7 +151,8 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
         private async Task FinishAsync(Guid eventId, EventStatus status, Guid managerId, CancellationToken cancellationToken)
         {
             var message = await LoadEventAsync(eventId, cancellationToken);
-            EnsureNotTerminal(message);
+            if (!EventTransitions.CanMove(message.EventStatus, status))
+                throw new DeskException(StatusCodes.Status409Conflict, "This status change is not allowed.");
             var before = message.EventStatus;
             message.EventStatus = status;
             AddHistory(message.EventId, managerId, before, status, null);
@@ -277,7 +272,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
 
         private static void EnsureNotTerminal(EventMessage message)
         {
-            if (message.EventStatus is EventStatus.Closed or EventStatus.Cancelled)
+            if (EventTransitions.IsTerminal(message.EventStatus))
                 throw new DeskException(StatusCodes.Status409Conflict, "Event is already closed.");
         }
     }
