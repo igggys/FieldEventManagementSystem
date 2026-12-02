@@ -25,7 +25,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             var employee = await LoadOperatorAsync(operatorId, cancellationToken);
             await AssignToOperatorAsync(message, employee, managerId, EventStatus.Assigned, null, cancellationToken);
             logger.LogInformation("Event {EventId} assigned to {EmployeeId} by manager {ManagerId}.", eventId, operatorId, managerId);
-            await desk.PublishAsync("event", eventId);
+            await desk.PublishAsync("event", eventId, DeskNotify.FreeAndTechnician(operatorId));
         }
 
         public async Task TransferAsync(Guid eventId, Guid operatorId, Guid managerId, CancellationToken cancellationToken)
@@ -37,11 +37,12 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             if (message.AssignedEmployeeId == operatorId)
                 throw new DeskException(StatusCodes.Status409Conflict, "Event is already assigned to this operator.");
 
+            var previous = message.AssignedEmployeeId.Value;
             var employee = await LoadOperatorAsync(operatorId, cancellationToken);
             var comment = $"Transferred to {employee.Name}";
             await AssignToOperatorAsync(message, employee, managerId, message.EventStatus, comment, cancellationToken);
             logger.LogInformation("Event {EventId} transferred to {EmployeeId} by manager {ManagerId}.", eventId, operatorId, managerId);
-            await desk.PublishAsync("event", eventId);
+            await desk.PublishAsync("event", eventId, DeskNotify.Technician(operatorId, previous));
         }
 
         public async Task ChangePriorityAsync(Guid eventId, EventPriority priority, Guid managerId, CancellationToken cancellationToken)
@@ -59,7 +60,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             AddHistory(message.EventId, managerId, before, before, $"Priority changed to {priority}");
             await repository.SaveChangesAsync(cancellationToken);
             logger.LogInformation("Event {EventId} priority set to {Priority} by manager {ManagerId}.", eventId, priority, managerId);
-            await desk.PublishAsync("event", eventId);
+            await desk.PublishAsync("event", eventId, AssignedNotify(message));
         }
 
         public async Task CloseAsync(Guid eventId, Guid managerId, CancellationToken cancellationToken)
@@ -83,7 +84,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             AddHistory(message.EventId, operatorId, before, status, null);
             await repository.SaveChangesAsync(cancellationToken);
             logger.LogInformation("Event {EventId} status {Before} -> {After} by operator {EmployeeId}.", eventId, before, status, operatorId);
-            await desk.PublishAsync("event", eventId);
+            await desk.PublishAsync("event", eventId, DeskNotify.Technician(operatorId));
         }
 
         public async Task AddCommentAsync(Guid eventId, string comment, Guid operatorId, CancellationToken cancellationToken)
@@ -98,7 +99,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             AddHistory(message.EventId, operatorId, message.EventStatus, message.EventStatus, comment);
             await repository.SaveChangesAsync(cancellationToken);
             logger.LogInformation("Event {EventId} comment added by operator {EmployeeId}.", eventId, operatorId);
-            await desk.PublishAsync("event", eventId);
+            await desk.PublishAsync("event", eventId, DeskNotify.Technician(operatorId));
         }
 
         public async Task ClaimAsync(Guid eventId, Guid operatorId, CancellationToken cancellationToken)
@@ -122,7 +123,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             });
             await repository.SaveChangesAsync(cancellationToken);
             logger.LogInformation("Event {EventId} claimed by operator {EmployeeId}.", eventId, operatorId);
-            await desk.PublishAsync("claim", eventId);
+            await desk.PublishAsync("claim", eventId, DeskNotify.Technician(operatorId));
         }
 
         public async Task AcceptClaimAsync(Guid claimId, Guid managerId, CancellationToken cancellationToken)
@@ -136,7 +137,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             var employee = await LoadOperatorAsync(claim.EmployeeId, cancellationToken);
             await AssignToOperatorAsync(message, employee, managerId, EventStatus.Assigned, null, cancellationToken);
             logger.LogInformation("Claim {ClaimId} accepted. Event {EventId} assigned to {EmployeeId}.", claimId, claim.EventId, claim.EmployeeId);
-            await desk.PublishAsync("event", claim.EventId);
+            await desk.PublishAsync("event", claim.EventId, DeskNotify.FreeAndTechnician(claim.EmployeeId));
         }
 
         public async Task RejectClaimAsync(Guid claimId, Guid managerId, CancellationToken cancellationToken)
@@ -147,7 +148,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             claim.ResolvedByEmployeeId = managerId;
             await repository.SaveChangesAsync(cancellationToken);
             logger.LogInformation("Claim {ClaimId} rejected by manager {ManagerId}.", claimId, managerId);
-            await desk.PublishAsync("claim", claim.EventId);
+            await desk.PublishAsync("claim", claim.EventId, DeskNotify.Technician(claim.EmployeeId));
         }
 
         private async Task FinishAsync(Guid eventId, EventStatus status, Guid managerId, CancellationToken cancellationToken)
@@ -160,7 +161,7 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
             AddHistory(message.EventId, managerId, before, status, null);
             await repository.SaveChangesAsync(cancellationToken);
             logger.LogInformation("Event {EventId} set to {Status} by manager {ManagerId}.", eventId, status, managerId);
-            await desk.PublishAsync("event", eventId);
+            await desk.PublishAsync("event", eventId, AssignedNotify(message));
         }
 
         private async Task AssignToOperatorAsync(
@@ -236,6 +237,13 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
                 לפתיחה ישירה במערכת:
                 {url}
                 """;
+        }
+
+        private static DeskNotify AssignedNotify(EventMessage message)
+        {
+            return message.AssignedEmployeeId is Guid employeeId
+                ? DeskNotify.Technician(employeeId)
+                : DeskNotify.Free;
         }
 
         private async Task<EventMessage> LoadEventAsync(Guid eventId, CancellationToken cancellationToken)

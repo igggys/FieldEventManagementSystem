@@ -13,7 +13,6 @@ namespace FieldEventManagementSystem.DataManagement.EntityModel
 
             builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
             builder.Property(x => x.SourceType).HasConversion<int>();
-            builder.HasIndex(x => x.SourceType).IsUnique();
         }
     }
 }

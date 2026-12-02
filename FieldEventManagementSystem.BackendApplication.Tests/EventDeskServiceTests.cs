@@ -28,7 +28,10 @@ namespace FieldEventManagementSystem.BackendApplication.Tests
                     && body.Contains($"#/operator/event/{message.EventId:D}")),
                 false,
                 Arg.Any<CancellationToken>());
-            await harness.Desk.Received(1).PublishAsync("event", message.EventId);
+            await harness.Desk.Received(1).PublishAsync(
+                "event",
+                message.EventId,
+                Arg.Is<DeskNotify>(notify => notify != null && notify.Operators && notify.EmployeeId == employee.Id));
         }
 
         [Fact]
@@ -48,7 +51,10 @@ namespace FieldEventManagementSystem.BackendApplication.Tests
                 Arg.Any<string>(),
                 Arg.Any<bool>(),
                 Arg.Any<CancellationToken>());
-            await harness.Desk.Received(1).PublishAsync("event", message.EventId);
+            await harness.Desk.Received(1).PublishAsync(
+                "event",
+                message.EventId,
+                Arg.Is<DeskNotify>(notify => notify != null && notify.Operators && notify.EmployeeId == employee.Id));
         }
 
         [Fact]

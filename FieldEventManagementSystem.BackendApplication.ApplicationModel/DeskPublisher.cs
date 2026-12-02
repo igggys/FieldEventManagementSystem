@@ -5,9 +5,10 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
 
     public sealed class DeskPublisher(IHubContext<PresenceHub> hub) : IDeskPublisher
     {
-        public Task PublishAsync(string kind, Guid? eventId = null)
+        public Task PublishAsync(string kind, Guid? eventId = null, DeskNotify? notify = null)
         {
-            return hub.Clients.All.SendAsync("DeskChanged", new DeskChangedResponse
+            var groups = DeskGroups.Resolve(notify);
+            return hub.Clients.Groups(groups).SendAsync("DeskChanged", new DeskChangedResponse
             {
                 Kind = kind,
                 EventId = eventId

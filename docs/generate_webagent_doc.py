@@ -941,7 +941,7 @@ def build():
     )
     add_paragraph(document, "Шаги:", first_indent=True)
     add_bullet(document, "Выбрать SourceType (существующий PhoneMessage, Email, WhatsappMessage, Other или новый элемент перечисления, если появился принципиально другой класс канала).")
-    add_bullet(document, "Выдать источнику новый GUID и добавить строку в EventSources (Id, Name, SourceType). Уникальный индекс IX_EventSources_SourceType не даёт завести два источника одного типа без решения, как их различать.")
+    add_bullet(document, "Выдать источнику новый GUID и добавить строку в EventSources (Id, Name, SourceType). SourceType не уникален: несколько интернет-форм или два WhatsApp-бота могут иметь один тип и разные Id.")
     add_bullet(document, "Сообщить внешней системе этот SourceId и URL POST /api/Events/NewEvent. Клиент может сам получить актуальный список через GET /api/EventSources.")
     add_bullet(document, "Если канал «не умеет HTTP» — написать тонкий адаптер вне Agent (шлюз почты, бот WhatsApp), который формирует тот же JSON.")
     add_paragraph(

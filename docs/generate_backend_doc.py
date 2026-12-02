@@ -548,7 +548,12 @@ def build():
     add_heading(document, "5.3.2. Алгоритм живого стола", 3)
     add_paragraph(
         document,
-        "IDeskPublisher (реализация DeskPublisher) шлёт Clients.All DeskChanged { kind, eventId }. "
+        "IDeskPublisher (реализация DeskPublisher) шлёт DeskChanged { kind, eventId } не в Clients.All, а в SignalR-группы. "
+        "При подключении PresenceHub добавляет соединение в role:Manager или role:FieldOperator (из JWT) и в employee:{id}. "
+        "Диспетчеры всегда в группе менеджеров. Свободное событие (новое Received, assign/accept, close без исполнителя) "
+        "идёт ещё в группу операторов — им нужен список свободных. Назначенное событие, заявка, комментарий и смена статуса "
+        "идут менеджерам и конкретному технику (employee:{id}); при transfer — ещё предыдущему исполнителю. "
+        "staff — только менеджерам. Идентификаторы чужих назначенных событий операторам больше не рассылаются. "
         "kind = «event» — новое Received от Agent или изменение события на столе; "
         "«claim» — заявка создана или отклонена; «staff» — изменился справочник сотрудников. "
         "Публикация стоит после успешного SaveChanges: клиент, получив push, делает GET и видит уже записанное состояние. "
@@ -563,9 +568,9 @@ def build():
         ["Событие хаба", "Кто шлёт", "Когда", "Что делает Angular"],
         [
             ["PresenceChanged", "PresenceService", "Первое подключение / Offline после 5 с или Leave", "Обновляет presence оператора на месте"],
-            ["DeskChanged event", "EventsReader, EventDeskService", "Новая строка EventMessages или команда стола", "reload снимка панели"],
-            ["DeskChanged claim", "EventDeskService", "Создание или reject заявки", "reload (заявки в notices менеджера)"],
-            ["DeskChanged staff", "EmployeesService", "Создание / обновление сотрудника", "reload панели и списка Employees"],
+            ["DeskChanged event", "EventsReader, EventDeskService", "Группы Manager / Operators или employee:{id}", "reload снимка панели"],
+            ["DeskChanged claim", "EventDeskService", "Manager + employee заявителя", "reload (заявки в notices менеджера)"],
+            ["DeskChanged staff", "EmployeesService", "Только группа Manager", "reload панели и списка Employees"],
         ],
         col_widths=[3.6, 3.6, 5.2, 4.6],
     )
@@ -806,9 +811,10 @@ def build():
     add_paragraph(
         document,
         "Repository.EnsureDatabaseAsync: если каталога нет — Create, если таблиц нет — CreateTables. "
-        "Затем патч: колонка EventMessages.AssignedEmployeeId и FK на Employees, если её ещё нет "
-        "(совместимость с базами, созданными до появления назначения). "
-        "EnsureEventSourcesAsync выравнивает каталог источников. SaveChanges фиксирует seed.",
+        "Затем патчи: колонка EventMessages.AssignedEmployeeId и FK на Employees, если её ещё нет; "
+        "снятие уникального индекса IX_EventSources_SourceType, чтобы в каталоге могли жить несколько источников одного типа. "
+        "EnsureEventSourcesAsync дописывает seed-строки (Web и Other) и не удаляет остальные источники. "
+        "SaveChanges фиксирует seed.",
     )
 
     add_heading(document, "9. Модель данных, которой пользуется Backend", 1)
@@ -817,7 +823,7 @@ def build():
         ["Таблица", "Ключевые поля", "Роль на сервере"],
         [
             ["Employees", "Email unique, PasswordHash, EmployeeType, EmployeeStatus, IsActive", "Login, роли JWT, presence, админка, назначение"],
-            ["EventSources", "Id, SourceType", "Проверка EventsReader; seed совпадает с Agent"],
+            ["EventSources", "Id PK, Name, SourceType (не unique)", "Каталог источников; несколько строк одного типа допустимы"],
             ["EventMessages", "EventId PK, Lat/Lon, Status, Priority, AssignedEmployeeId", "Снимок панели и команды стола"],
             ["EventHistories", "EventId, EmployeeId, StatusBefore/After, Comment", "Лента события, комментарии, смена приоритета"],
             ["EventClaimRequests", "EventId, EmployeeId, Pending/Accepted/Rejected", "Заявка оператора, разбор менеджером"],

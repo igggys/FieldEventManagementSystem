@@ -19,6 +19,7 @@
                 await creator.CreateTablesAsync();
 
             await EnsureAssignedEmployeeColumnAsync();
+            await EnsureEventSourceTypeIndexDroppedAsync();
         }
 
         private async Task EnsureAssignedEmployeeColumnAsync()
@@ -30,6 +31,20 @@
                     ALTER TABLE dbo.EventMessages ADD CONSTRAINT FK_EventMessages_Employees_AssignedEmployeeId
                         FOREIGN KEY (AssignedEmployeeId) REFERENCES dbo.Employees(Id);
                 END
+                """);
+        }
+
+        private async Task EnsureEventSourceTypeIndexDroppedAsync()
+        {
+            await context.Database.ExecuteSqlRawAsync("""
+                IF OBJECT_ID('dbo.EventSources', 'U') IS NOT NULL
+                AND EXISTS (
+                    SELECT 1
+                    FROM sys.indexes
+                    WHERE name = 'IX_EventSources_SourceType'
+                      AND object_id = OBJECT_ID('dbo.EventSources')
+                )
+                    DROP INDEX IX_EventSources_SourceType ON dbo.EventSources;
                 """);
         }
 
@@ -74,29 +89,6 @@
         public async Task EnsureEventSourcesAsync(IReadOnlyList<EventSource> catalog)
         {
             var existing = await context.EventSources.ToListAsync();
-            var keepIds = catalog.Select(item => item.Id).ToHashSet();
-            var extras = existing.Where(item => !keepIds.Contains(item.Id)).ToList();
-
-            if (extras.Count > 0)
-            {
-                var fallback = catalog.FirstOrDefault(item => item.SourceType == SourceType.Other) ?? catalog[0];
-                var fallbackEntity = existing.FirstOrDefault(item => item.Id == fallback.Id);
-                if (fallbackEntity is null)
-                {
-                    context.EventSources.Add(fallback);
-                    fallbackEntity = fallback;
-                }
-
-                var extraIds = extras.Select(item => item.Id).ToList();
-                var messages = await context.EventMessages
-                    .Where(message => extraIds.Contains(EF.Property<Guid>(message, "EventSourceId")))
-                    .ToListAsync();
-                foreach (var message in messages)
-                    message.EventSource = fallbackEntity;
-
-                context.EventSources.RemoveRange(extras);
-            }
-
             foreach (var source in catalog)
             {
                 var row = existing.FirstOrDefault(item => item.Id == source.Id);

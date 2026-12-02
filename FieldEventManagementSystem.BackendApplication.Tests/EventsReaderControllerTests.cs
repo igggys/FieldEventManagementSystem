@@ -20,7 +20,7 @@ namespace FieldEventManagementSystem.BackendApplication.Tests
             var result = await controller.NewEvent(Request(eventId), CancellationToken.None);
 
             Assert.IsType<OkResult>(result);
-            await harness.Desk.Received(1).PublishAsync("event", eventId);
+            await harness.Desk.Received(1).PublishAsync("event", eventId, DeskNotify.Free);
         }
 
         [Fact]
@@ -44,7 +44,7 @@ namespace FieldEventManagementSystem.BackendApplication.Tests
             var result = await controller.NewEvent(Request(eventId), CancellationToken.None);
 
             Assert.IsType<OkResult>(result);
-            await harness.Desk.Received(1).PublishAsync("event", eventId);
+            await harness.Desk.Received(1).PublishAsync("event", eventId, DeskNotify.Free);
         }
 
         private static EventsReaderController Controller(BackendHarness harness)
