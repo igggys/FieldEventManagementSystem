@@ -82,6 +82,20 @@
                                 context.Token = accessToken;
 
                             return Task.CompletedTask;
+                        },
+                        OnTokenValidated = async context =>
+                        {
+                            var guard = context.HttpContext.RequestServices.GetRequiredService<EmployeeTokenGuard>();
+                            var principal = context.Principal;
+                            if (principal is null)
+                            {
+                                context.Fail("Employee id is missing.");
+                                return;
+                            }
+
+                            var reason = await guard.RejectReasonAsync(principal, context.HttpContext.RequestAborted);
+                            if (reason is not null)
+                                context.Fail(reason);
                         }
                     };
                 });
@@ -117,6 +131,7 @@
                 services.AddSwagger();
             services.AddTransient<Hasher>();
             services.AddScoped<AuthenticationService>();
+            services.AddScoped<EmployeeTokenGuard>();
             services.AddScoped<PanelService>();
             services.AddScoped<EventDeskService>();
             services.AddScoped<EmployeesService>();

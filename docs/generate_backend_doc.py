@@ -348,6 +348,10 @@ def build():
         "Срок жизни — Authentication:TokenLifetimeMinutes (по умолчанию 480, восемь часов). "
         "В токене четыре утверждения: sub = идентификатор сотрудника, email, ClaimTypes.Name = отображаемое имя, "
         "ClaimTypes.Role = имя перечисления EmployeeType («Manager» или «FieldOperator»). "
+        "Подпись и срок сами по себе не отзывают деактивированного или пониженного в правах сотрудника, "
+        "поэтому JwtBearerEvents.OnTokenValidated вызывает EmployeeTokenGuard: по sub загружается строка Employees, "
+        "запрос отклоняется (context.Fail), если сотрудник неактивен или роль в БД не совпадает с ClaimTypes.Role. "
+        "Это один запрос к БД на каждый JWT-вызов, включая хаб. "
         "Ответ LoginResponse отдаёт accessToken, expiresAt, employeeId, name, email, employeeType. "
         "Angular кладёт сессию в sessionStorage и с этого момента шлёт заголовок Authorization: Bearer через interceptor. "
         "Запрос на Login interceptor не подписывает.",
@@ -538,7 +542,8 @@ def build():
         "и PresenceChanged { employeeId, presence } уходит только в группу менеджеров. "
         "Вторая вкладка того же человека набор только пополняет, повторного Online нет. "
         "Смена роли или деактивация в админке вызывает IDeskMembership.SyncAsync: открытые соединения "
-        "перекладываются в новую role-группу или снимаются с групп сразу, без ожидания reconnect.",
+        "перекладываются в новую role-группу или снимаются с групп сразу, без ожидания reconnect. "
+        "Повторная активация снова добавляет соединение и в role:*, и в employee:{id}.",
     )
     add_paragraph(
         document,

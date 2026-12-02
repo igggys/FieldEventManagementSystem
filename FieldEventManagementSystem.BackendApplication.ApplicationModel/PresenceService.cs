@@ -72,7 +72,10 @@ namespace FieldEventManagementSystem.BackendApplication.ApplicationModel
                     await hub.Groups.RemoveFromGroupAsync(connectionId, DeskGroups.Role(previousType.ToString()));
 
                 if (active)
+                {
+                    await hub.Groups.AddToGroupAsync(connectionId, DeskGroups.Employee(employeeId));
                     await hub.Groups.AddToGroupAsync(connectionId, DeskGroups.Role(nextType.ToString()));
+                }
                 else
                     await hub.Groups.RemoveFromGroupAsync(connectionId, DeskGroups.Employee(employeeId));
             }
